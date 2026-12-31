@@ -5,7 +5,7 @@ import { fetchLichess, fetchChessCom, readFiles, guessPlayer } from './sources.j
 import * as store from './store.js';
 import { buildReport, mmss } from './report.js';
 import { Board, Drill, esc } from './board.js';
-import { drawEndgame, openLesson } from './endgame.js';
+import { drawEndgame, openLesson, openPractice } from './endgame.js';
 import { drawOpenings, openLineById } from './openings.js';
 import { drawToday } from './today.js';
 
@@ -33,6 +33,7 @@ const ctx = {
   openReviewById: async (id) => { show('games'); await openReview(id); },
   openLine: async (id, mode) => { show('openings'); await openLineById(ctx, id, mode); },
   openEndgameDay: async (d) => { show('endgame'); await openLesson(ctx, d); },
+  openEndgamePos: async (d, i) => { show('endgame'); await openPractice(ctx, d, i); },
 };
 
 // ---------------------------------------------------------------- tabs

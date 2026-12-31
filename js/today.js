@@ -34,6 +34,13 @@ export async function drawToday(ctx) {
   const egPos = (d) => d.practice.filter((p, i) => ever(prog(`eg:${d.day}:${i}`))).length;
   const egDone = (d) => egPos(d) === d.practice.length;
   let egDay = days.find((d) => !egDone(d)) || null;
+  // after the course: rotate through all positions - weakest and longest-unseen first
+  let egRev = null;
+  if (!egDay) {
+    const all = days.flatMap((d) => d.practice.map((p, i) => ({ d, i, r: prog(`eg:${d.day}:${i}`) })));
+    all.sort((a, b) => ((a.r.streak || 0) - (b.r.streak || 0)) || String(a.r.last || '').localeCompare(String(b.r.last || '')));
+    egRev = all[0] || null;
+  }
   const egStudy = egDay ? !ever(prog(`egl:${egDay.day}`)) && egPos(egDay) === 0 : false;
   const lastDate = games[0].date.replace(/\./g, '-');
   const steps = [];
@@ -45,7 +52,9 @@ export async function drawToday(ctx) {
     : `<div class="plan"><span class="min">5 min</span><div><b>Openings</b><div class="muted">${rep && rep.lines ? 'All lines learned' : 'Build a trainer from your own games'}</div></div><button class="btn l" data-go="openings">Open</button></div>`);
   steps.push(egDay
     ? `<div class="plan"><span class="min">10 min</span><div><b>Endgame Day ${egDay.day}: ${esc(egDay.title)}</b><div class="muted">${egStudy ? 'Narrated lesson, then practice' : 'Practice positions (' + egPos(egDay) + ' of ' + egDay.practice.length + ' done)'}</div></div><button class="btn" data-eg="${egDay.day}">${egStudy ? 'Study' : 'Practice'}</button></div>`
-    : `<div class="plan done"><span class="min">10 min</span><div><b>Endgame course</b><div class="muted">All five days complete</div></div><button class="btn l" data-go="endgame">Review</button></div>`);
+    : egRev
+      ? `<div class="plan"><span class="min">5 min</span><div><b>Endgame review: Day ${egRev.d.day} position ${egRev.i + 1}</b><div class="muted">${esc(egRev.d.title)} - ${(egRev.r.streak || 0) ? 'clean streak ' + egRev.r.streak : 'needs more practice'}${egRev.r.last ? ', last seen ' + esc(egRev.r.last.slice(0, 10)) : ''}</div></div><button class="btn" data-egp="${egRev.d.day}:${egRev.i}">Practice</button></div>`
+      : `<div class="plan done"><span class="min">10 min</span><div><b>Endgame course</b><div class="muted">All five days complete</div></div><button class="btn l" data-go="endgame">Review</button></div>`);
   const mistakesLast = games[0].mistakes.length;
   steps.push(`<div class="plan"><span class="min">5 min</span><div><b>Review your latest game</b><div class="muted">${esc(games[0].color)} vs ${esc(games[0].opponent)} on ${esc(lastDate)}: ${mistakesLast} mistake${mistakesLast === 1 ? '' : 's'}</div></div><button class="btn l" data-game="${esc(games[0].id)}">Replay</button></div>`);
 
@@ -79,5 +88,6 @@ export async function drawToday(ctx) {
   box.querySelectorAll('[data-game]').forEach((b) => { b.onclick = () => ctx.openReviewById(b.dataset.game); });
   box.querySelectorAll('[data-learn]').forEach((b) => { b.onclick = () => ctx.openLine(b.dataset.learn, 'learn'); });
   box.querySelectorAll('[data-test]').forEach((b) => { b.onclick = () => ctx.openLine(b.dataset.test, 'test'); });
+  box.querySelectorAll('[data-egp]').forEach((b) => { b.onclick = () => { const [d, i] = b.dataset.egp.split(':').map(Number); ctx.openEndgamePos(d, i); }; });
   box.querySelectorAll('[data-eg]').forEach((b) => { b.onclick = () => ctx.openEndgameDay(+b.dataset.eg); });
 }
