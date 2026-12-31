@@ -3,6 +3,7 @@ import { Chess } from '../vendor/chess/chess.js';
 import { Board, Drill, esc, movesHtml } from './board.js';
 
 let CUR = null;
+const ever = (p) => ((p && p.streak) || 0) > 0 || ((p && p.wins) || 0) > 0;
 export async function loadCurriculum() {
   if (!CUR) {
     const r = await fetch(new URL('../data/curriculum.json', import.meta.url));
@@ -66,13 +67,13 @@ export async function drawEndgame(ctx) {
   let days;
   try { days = await loadCurriculum(); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const pr = (id) => S.puzzleProg.get(id) || {};
-  const doneN = (d) => d.practice.filter((p, i) => (pr(`eg:${d.day}:${i}`).streak || 0) > 0).length;
-  const studied = (d) => (pr(`egl:${d.day}`).streak || 0) > 0;
+  const doneN = (d) => d.practice.filter((p, i) => ever(pr(`eg:${d.day}:${i}`))).length;
+  const studied = (d) => ever(pr(`egl:${d.day}`));
   box.innerHTML = `<div class="card"><h2>Endgame course</h2><p class="muted" style="margin:0">Five short days, from basic checkmates to rook endings. Each day: a narrated lesson, then practice positions you play on the board. Work in order.</p></div>` +
     days.map((d) => `<div class="card pad"><h2>Day ${d.day}: ${esc(d.title)} ${studied(d) ? '<span class="tag ok">lesson done</span>' : ''}</h2>
      <div class="muted">${d.lessons.map((l) => esc(l.title)).join(' &middot; ')}</div>
      <div class="row" style="margin:10px 0"><button class="btn" data-lesson="${d.day}">&#9654; ${studied(d) ? 'Replay lesson' : 'Study lesson'}</button><span class="tag">${doneN(d)} / ${d.practice.length} positions done</span></div>
-     <table>${d.practice.map((p, i) => `<tr><td>${i + 1}.</td><td>${esc(p.q)}</td><td>${(pr(`eg:${d.day}:${i}`).streak || 0) > 0 ? '<span class="tag ok">done</span>' : ''}</td><td><button class="btn l" data-day="${d.day}" data-i="${i}">Practice</button></td></tr>`).join('')}</table></div>`).join('');
+     <table>${d.practice.map((p, i) => `<tr><td>${i + 1}.</td><td>${esc(p.q)}</td><td>${ever(pr(`eg:${d.day}:${i}`)) ? '<span class="tag ok">done</span>' : ''}</td><td><button class="btn l" data-day="${d.day}" data-i="${i}">Practice</button></td></tr>`).join('')}</table></div>`).join('');
   box.querySelectorAll('[data-lesson]').forEach((b) => { b.onclick = () => lesson(ctx, days, +b.dataset.lesson); });
   box.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => practice(ctx, days, +b.dataset.day, +b.dataset.i); });
 }

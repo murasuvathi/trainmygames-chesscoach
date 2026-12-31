@@ -21,7 +21,7 @@ const getPool = () => { if (!S.pool) S.pool = new EnginePool(defaultPoolSize());
 // Shared by the Today / Openings / Endgame modules.
 async function record(id, ok, kind) {
   const old = S.puzzleProg.get(id) || { id, streak: 0, tries: 0 };
-  const rec = { id, streak: ok ? old.streak + 1 : 0, tries: (old.tries || 0) + 1, last: new Date().toISOString() };
+  const rec = { id, streak: ok ? old.streak + 1 : 0, tries: (old.tries || 0) + 1, wins: (old.wins || 0) + (ok ? 1 : 0), last: new Date().toISOString() };
   S.puzzleProg.set(id, rec);
   const n = new Date(), z = (x) => String(x).padStart(2, '0');
   await store.putPuzzleProgress(rec);
