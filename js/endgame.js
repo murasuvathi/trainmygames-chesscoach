@@ -42,7 +42,7 @@ export function slidesOf(day) {
   const title = `Endgame course Day ${day.day}: ${day.title}`;
   S.push({ t: title, x: '', s: `${title}. Let's start.`, fen: day.lessons[0].start });
   day.lessons.forEach((l, n) => {
-    S.push({ t: `Lesson ${n + 1}: ${l.title}`, x: l.why, s: `Lesson ${n + 1}. ${l.title}. ${l.why}`, fen: l.start });
+    S.push({ t: `Lesson ${n + 1}: ${l.title}`, x: l.why, s: `Lesson ${n + 1}. ${l.title}. ${l.why}`, fen: l.start, ln: n });
     l.ideas.forEach((idea, i) => S.push({ t: `Key idea ${i + 1}`, x: idea, s: idea, fen: l.start }));
     S.push({ t: 'Worked example', x: l.intro, s: 'Here is the example. ' + l.intro, fen: l.start });
     let fen = l.start;
@@ -69,23 +69,32 @@ export async function drawEndgame(ctx) {
   const pr = (id) => S.puzzleProg.get(id) || {};
   const doneN = (d) => d.practice.filter((p, i) => ever(pr(`eg:${d.day}:${i}`))).length;
   const studied = (d) => ever(pr(`egl:${d.day}`));
-  box.innerHTML = `<div class="card"><h2>Endgame course</h2><p class="muted" style="margin:0">${days.length} short days, from basic checkmates to bishop and pawn endings. Each day: a narrated lesson, then practice positions you play on the board. Work in order.</p></div>` +
-    days.map((d) => `<div class="card pad"><h2>Day ${d.day}: ${esc(d.title)} ${studied(d) ? '<span class="tag ok">lesson done</span>' : ''}</h2>
+  const themes = [...new Set(days.flatMap((d) => d.lessons.map((l) => l.theme || 'Other')))];
+  const th = S.egTheme && themes.includes(S.egTheme) ? S.egTheme : 'All';
+  const rows = days.flatMap((d) => d.lessons.map((l, li) => ({ d, l, li }))).filter((r) => th === 'All' || (r.l.theme || 'Other') === th);
+  const nextPos = (d) => { const k = d.practice.findIndex((p, i) => !ever(pr(`eg:${d.day}:${i}`))); return k < 0 ? 0 : k; };
+  const showDays = days.filter((d) => th === 'All' || d.lessons.some((l) => (l.theme || 'Other') === th));
+  box.innerHTML = `<div class="card"><h2>Endgame course</h2><p class="muted" style="margin:0">${days.length} short days, from basic checkmates to bishop and pawn endings. Each day: a narrated lesson, then practice positions you play on the board. Work in order, or pick any theme from the index below.</p></div>
+   <div class="card pad"><h2>Index: all lessons by theme</h2>
+    <div class="seg" id="egThemes" style="flex-wrap:wrap">${['All', ...themes].map((t) => `<button data-th="${esc(t)}" class="${t === th ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
+    <table style="margin-top:10px"><tr><th>Lesson</th><th class="hm">Theme</th><th class="hm">Day</th><th>Done</th><th></th></tr>${rows.map((r) => `<tr><td><b>${esc(r.l.title)}</b></td><td class="hm">${esc(r.l.theme || 'Other')}</td><td class="hm">${r.d.day}</td><td>${doneN(r.d)} / ${r.d.practice.length}</td><td class="acts"><button class="btn l" data-lesson="${r.d.day}" data-ln="${r.li}">Lesson</button> <button class="btn" data-day="${r.d.day}" data-i="${nextPos(r.d)}">Practise</button></td></tr>`).join('')}</table></div>` +
+    showDays.map((d) => `<div class="card pad"><h2>Day ${d.day}: ${esc(d.title)} ${studied(d) ? '<span class="tag ok">lesson done</span>' : ''}</h2>
      <div class="muted">${d.lessons.map((l) => esc(l.title)).join(' &middot; ')}</div>
      <div class="row" style="margin:10px 0"><button class="btn" data-lesson="${d.day}">&#9654; ${studied(d) ? 'Replay lesson' : 'Study lesson'}</button><span class="tag">${doneN(d)} / ${d.practice.length} positions done</span></div>
      <table>${d.practice.map((p, i) => `<tr><td>${i + 1}.</td><td>${esc(p.q)}</td><td>${ever(pr(`eg:${d.day}:${i}`)) ? '<span class="tag ok">done</span>' : ''}</td><td><button class="btn l" data-day="${d.day}" data-i="${i}">Practice</button></td></tr>`).join('')}</table></div>`).join('');
-  box.querySelectorAll('[data-lesson]').forEach((b) => { b.onclick = () => lesson(ctx, days, +b.dataset.lesson); });
+  box.querySelectorAll('#egThemes button').forEach((b) => { b.onclick = () => { S.egTheme = b.dataset.th; drawEndgame(ctx); }; });
+  box.querySelectorAll('[data-lesson]').forEach((b) => { b.onclick = () => lesson(ctx, days, +b.dataset.lesson, b.dataset.ln == null ? null : +b.dataset.ln); });
   box.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => practice(ctx, days, +b.dataset.day, +b.dataset.i); });
 }
 
 export async function openLesson(ctx, day) { const days = await loadCurriculum(); lesson(ctx, days, day); }
 export async function openPractice(ctx, day, i) { const days = await loadCurriculum(); practice(ctx, days, day, i); }
 
-function lesson(ctx, days, n) {
+function lesson(ctx, days, n, li = null) {
   const { S, $ } = ctx;
   const day = days.find((d) => d.day === n), slides = slidesOf(day), box = $('#endgame');
   const syn = window.speechSynthesis, canSpeak = !!syn && typeof SpeechSynthesisUtterance !== 'undefined';
-  let i = 0, playing = false, voices = [];
+  let i = li == null ? 0 : Math.max(0, slides.findIndex((x) => x.ln === li)), playing = false, voices = [];
   box.innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><button class="btn g" id="egBack">&larr; Course</button><b>Day ${day.day}: ${esc(day.title)}</b></div>
     <div class="trainer"><div class="board" id="egBoard"></div><div class="panel"><div class="side" id="egT" style="font-size:22px"></div><div id="egX" style="font-size:18px;line-height:1.5;min-height:110px"></div>
     <div class="row"><button class="btn g" id="egPrev">&larr; Back</button><button class="btn" id="egNext">Next &rarr;</button>${canSpeak ? '<button class="btn l" id="egPlay">&#9654; Read aloud</button>' : ''}<span class="muted" id="egN"></span></div>

@@ -33,3 +33,6 @@ input[type=file]{font-size:14px;max-width:100%}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
 .issues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}.issue{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;border-left:4px solid var(--bad);background:var(--soft);padding:10px 12px;border-radius:8px}
 .issue .txt{flex:1;min-width:180px}.mini{--bs:190px}.fixc{color:var(--acc)}
+
+.acts{white-space:nowrap}
+@media (max-width:640px){.hm{display:none}.acts{white-space:normal}.acts .btn{margin:2px 0}#endgame td,#endgame th{padding-left:6px;padding-right:6px}}
