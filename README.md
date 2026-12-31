@@ -19,4 +19,14 @@ Test locally: `python3 -m http.server 8000` in this folder, then open http://loc
 
 ## Notes
 * Lichess and Chess.com game downloads are called straight from the visitor's browser (both allow this from web pages). Heavy use is limited by those sites, not by you.
-* Not included from the private trainer: opening and endgame courses.
+## What is inside
+* **Start** - connect Lichess / Chess.com or upload PGN, analysis runs in the browser
+* **Today** - a daily 30-minute plan (puzzles, opening line, endgame lesson, game review) and weekly targets
+* **Games** - replay with advantage graph and mistakes marked
+* **Puzzles** - made from your own mistakes (arrow keys, hint, answer)
+* **Openings** - repertoire built from your own games, checked by Stockfish, with Learn and Test modes
+* **Endgames** - five-day course (`data/curriculum.json`) with narrated lessons and practice positions
+* **Progress** - improvement against the previous period or your first games, time analysis, patterns
+* **Privacy & data** - backup, restore, delete everything
+
+Not included from the private trainer: the nightly scheduled review, PIN login and the server settings (they need a server).

@@ -5,23 +5,44 @@ import { fetchLichess, fetchChessCom, readFiles, guessPlayer } from './sources.j
 import * as store from './store.js';
 import { buildReport, mmss } from './report.js';
 import { Board, Drill, esc } from './board.js';
+import { drawEndgame, openLesson } from './endgame.js';
+import { drawOpenings, openLineById } from './openings.js';
+import { drawToday } from './today.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const TABS = ['start', 'games', 'puzzles', 'progress', 'privacy'];
-const S = { games: [], who: '', tab: 'start', pool: null, job: null, review: null, pz: null, prDays: 14, prVs: 'previous', puzzleProg: new Map() };
+const TABS = ['start', 'today', 'games', 'puzzles', 'openings', 'endgame', 'progress', 'privacy'];
+const S = { nav: null, games: [], who: '', tab: 'start', pool: null, job: null, review: null, pz: null, prDays: 14, prVs: 'previous', puzzleProg: new Map() };
 const key = (g) => g.source + ':' + g.player;
 const label = (k) => { const [s, ...n] = k.split(':'); return (s === 'lichess' ? 'Lichess' : s === 'chesscom' ? 'Chess.com' : 'PGN') + ': ' + n.join(':'); };
 const myGames = () => S.games.filter((g) => key(g) === S.who);
 const sortGames = (a, b) => (b.date + (b.startTime || '')).localeCompare(a.date + (a.startTime || '')) || (a.id < b.id ? -1 : 1);
 
+const getPool = () => { if (!S.pool) S.pool = new EnginePool(defaultPoolSize()); return S.pool; };
+// Shared by the Today / Openings / Endgame modules.
+async function record(id, ok, kind) {
+  const old = S.puzzleProg.get(id) || { id, streak: 0, tries: 0 };
+  const rec = { id, streak: ok ? old.streak + 1 : 0, tries: (old.tries || 0) + 1, last: new Date().toISOString() };
+  S.puzzleProg.set(id, rec);
+  const n = new Date(), z = (x) => String(x).padStart(2, '0');
+  await store.putPuzzleProgress(rec);
+  await store.addActivity({ kind, ok, date: `${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}`, time: `${z(n.getHours())}:${z(n.getMinutes())}` });
+  return rec;
+}
+const ctx = {
+  S, $, store, show: (t) => show(t), getPool, record, myGames, sortGames, job: {},
+  openReviewById: async (id) => { show('games'); await openReview(id); },
+  openLine: async (id, mode) => { show('openings'); await openLineById(ctx, id, mode); },
+  openEndgameDay: async (d) => { show('endgame'); await openLesson(ctx, d); },
+};
+
 // ---------------------------------------------------------------- tabs
 function show(t) {
   if (!TABS.includes(t)) t = 'start';
-  S.tab = t; S.pzCur = null;
+  S.tab = t; S.pzCur = null; S.nav = null;
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === t));
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
-  ({ start: drawStart, games: drawGames, puzzles: loadPuzzles, progress: drawProgress, privacy: drawPrivacy })[t]();
+  ({ start: drawStart, today: () => drawToday(ctx), games: drawGames, puzzles: loadPuzzles, openings: () => drawOpenings(ctx), endgame: () => drawEndgame(ctx), progress: drawProgress, privacy: drawPrivacy })[t]();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('#nav button').forEach((b) => { b.onclick = () => show(b.dataset.t); });
@@ -146,9 +167,9 @@ async function analyseBatch(job, work, skipBullet) {
   const skipNote = Object.entries(skips).map(([k, v]) => `${v} ${why[k] || k}`).join(', ');
   if (skipNote) job.notes.push('Skipped: ' + skipNote + '.');
   if (!items.length) { job.finished = true; job.text = 'No new games to analyse.'; paintJob(); return; }
-  if (!S.pool) S.pool = new EnginePool(defaultPoolSize());
+  const pool = getPool();
   job.text = 'Starting the chess engine...'; paintJob();
-  await S.pool.start();
+  await pool.start();
   let lastPaint = 0;
   for (let i = 0; i < items.length; i++) {
     if (job.abort.signal.aborted) throw new DOMException('Cancelled', 'AbortError');
@@ -156,7 +177,7 @@ async function analyseBatch(job, work, skipBullet) {
     job.done = i; job.frac = 0;
     job.text = `Analysing ${p.opponent ? 'game vs ' + p.opponent : 'game ' + (i + 1)}${p.date ? ' (' + p.date.replace(/\./g, '-') + ')' : ''}...`;
     paintJob();
-    const evals = await S.pool.evaluateAll(positionsToEvaluate(p), depth, {
+    const evals = await pool.evaluateAll(positionsToEvaluate(p), depth, {
       signal: job.abort.signal,
       onProgress: (d, t) => { job.frac = d / t; const now = performance.now(); if (now - lastPaint > 150) { lastPaint = now; paintJob(); } },
     });
@@ -359,7 +380,7 @@ async function drawProgress() {
   const ch = (t, k, f, note) => `<div class="chart"><h3>${t}</h3><div class="muted">${note}</div>${bars(wk.map((w) => w[k]), wl, f)}</div>`;
   const charts = wk.length ? `<div class="charts">${ch('Score', 'score', (v) => Math.round(v) + '%', 'higher is better')}${ch('Mistakes per game', 'mistakes', (v) => String(v), 'lower is better')}${ch('Win % given away per game', 'loss', (v) => String(Math.round(v)), 'lower is better')}${ch('Average seconds per move', 'sec_move', (v) => Math.round(v) + 's', 'games with clock times')}${ch('Clock left at move 30', 'left30', (v) => mmss(v), 'classical, 5:00 is the target')}${ch('Games per week', 'games', (v) => String(v), 'how many games each bar is based on')}</div>` : '<div class="muted">No games yet.</div>';
   const P = R.practice, lvl = (n) => (n >= 10 ? 'l3' : n >= 5 ? 'l2' : n >= 1 ? 'l1' : '');
-  const cal = P.has_data ? `<div class="cal">${P.calendar.map((d) => `<div class="day" title="${esc(d.date)}: ${d.total} puzzle attempts"><i class="${lvl(d.total)}">${d.total || ''}</i>${esc(d.wd)}</div>`).join('')}</div><div class="muted" style="margin-top:6px">Puzzle attempts per day. ${P.days_practised} of the last ${P.days} days practised${P.streak ? '; streak ' + P.streak + ' days' : ''}.</div>` : '<div class="muted">Puzzle practice is logged from now on. After your first session on the Puzzles tab this strip shows what you practised each day.</div>';
+  const cal = P.has_data ? `<div class="cal">${P.calendar.map((d) => `<div class="day" title="${esc(d.date)}: ${d.total} training attempts"><i class="${lvl(d.total)}">${d.total || ''}</i>${esc(d.wd)}</div>`).join('')}</div><div class="muted" style="margin-top:6px">Training attempts per day (puzzles, openings, endgames). ${P.days_practised} of the last ${P.days} days practised${P.streak ? '; streak ' + P.streak + ' days' : ''}.</div>` : '<div class="muted">Training is logged from now on. After your first session of puzzles, openings or endgames this strip shows what you practised each day.</div>';
   const wd = R.weekday || [], go = R.gameorder || [];
   const tbl = (head, rows) => (rows.length ? `<table><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>` : '<div class="muted">No data.</div>');
   const proc = `${cal}<div class="two" style="margin-top:12px"><div><div class="sub">By weekday (last 90 days)</div>${tbl(['Day', 'Games', 'Score', 'Mistakes / game'], wd.map((d) => `<tr><td>${esc(d.day)}</td><td>${d.games}</td><td>${d.score}%</td><td>${d.mistakes}</td></tr>`))}</div>
@@ -415,6 +436,8 @@ document.addEventListener('keydown', (e) => {
     else if (k === 'ArrowLeft' || k === 'p' || k === 'P') { e.preventDefault(); stepPuzzle(-1); }
     else if ((k === 'h' || k === 'H') && S.pzCur) S.pzCur.hint();
     else if ((k === 'a' || k === 'A') && S.pzCur) S.pzCur.reveal();
+  } else if (S.nav && (k === 'ArrowRight' || k === 'ArrowLeft')) {
+    e.preventDefault(); (k === 'ArrowRight' ? S.nav.right : S.nav.left)();
   } else if (S.tab === 'games' && S.review) {
     if (k === 'ArrowRight') { e.preventDefault(); rvGo(S.review.ply + 1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); rvGo(S.review.ply - 1); }
@@ -423,6 +446,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== S.tab) show(h); });
-window.__app = { S, reload, show, store };   // handy for tests
+window.__app = { S, reload, show, store, ctx };   // handy for tests
 await reload();
-show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start');
+show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.games.length ? 'today' : 'start'));

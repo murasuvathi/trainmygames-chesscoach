@@ -128,7 +128,7 @@ function practice(activity, today, days = 14) {
   const by = new Map(); let okN = 0, n = 0; const hours = {};
   activity.forEach((r) => {
     const d = dnum((r.date || '').replace(/-/g, '.'));
-    if (d == null || r.kind !== 'puzzles' || d <= today - days) return;
+    if (d == null || d <= today - days) return;
     by.set(d, (by.get(d) || 0) + 1); n++; if (r.ok) okN++;
     const h = parseInt(String(r.time || '0').split(':')[0], 10); hours[h] = (hours[h] || 0) + 1;
   });
@@ -206,10 +206,10 @@ function patterns(cur, prev, cmp, TS, wd, order, pr, days) {
     if (avg && worst.mistakes >= 1.5 * avg) add('info', 'process', `Most mistakes come on ${worst.day}s (${worst.mistakes} per game against ${avg.toFixed(1)} on average).`);
   }
   if (pr.has_data) {
-    add(pr.days_practised >= 10 ? 'good' : pr.days_practised < 6 ? 'warn' : 'info', 'process', `You trained puzzles on ${pr.days_practised} of the last ${pr.days} days` + (pr.streak ? ` (current streak ${pr.streak} days).` : '.'));
-    if (pr.first_try[0] != null && pr.first_try[1] >= 5) add(pr.first_try[0] >= 70 ? 'good' : 'info', 'process', `First-try success on your own puzzles: ${pr.first_try[0]}% (${pr.first_try[1]} attempts).`);
+    add(pr.days_practised >= 10 ? 'good' : pr.days_practised < 6 ? 'warn' : 'info', 'process', `You trained on ${pr.days_practised} of the last ${pr.days} days` + (pr.streak ? ` (current streak ${pr.streak} days).` : '.'));
+    if (pr.first_try[0] != null && pr.first_try[1] >= 5) add(pr.first_try[0] >= 70 ? 'good' : 'info', 'process', `First-try success in your training: ${pr.first_try[0]}% (${pr.first_try[1]} attempts).`);
     if (pr.top_hour) add('info', 'process', `You usually train between ${pr.top_hour}.`);
-  } else add('info', 'process', 'Puzzle training is logged from now on - this section fills in after your first session on the Puzzles tab.');
+  } else add('info', 'process', 'Training is logged from now on - this section fills in after your first session of puzzles, openings or endgames.');
   return P;
 }
 

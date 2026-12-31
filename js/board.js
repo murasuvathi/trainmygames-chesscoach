@@ -57,22 +57,47 @@ export class Board {
 }
 
 // He plays the moves of a known line / puzzle; 2 tries per move.
+// o.side: 'w' | 'b' | 'both' (default). Moves of the other side are played by the app after a short pause.
+// o.kinds[i]: label of ply i (me / opp / db / eng / fix) used for colouring the move list.
 export class Drill {
-  constructor(board, o) { this.b = board; this.o = o; board.onMove = (m) => this.user(m); }
-  start() { this.i = 0; this.errors = 0; this.fen = this.o.fen; this.last = null; this.played = []; this.done = false; this.o.onUpdate && this.o.onUpdate(this); this.step(); }
+  constructor(board, o) { this.b = board; this.o = o; this.gen = 0; board.onMove = (m) => this.user(m); }
+  start() {
+    this.gen++; clearTimeout(this.t);
+    this.i = 0; this.errors = 0; this.fen = this.o.fen; this.last = null; this.played = []; this.done = false;
+    this.o.onUpdate && this.o.onUpdate(this); this.step();
+  }
+  stop() { this.gen++; clearTimeout(this.t); }
+  mine() { const side = this.o.side || 'both'; return side === 'both' || this.fen.split(' ')[1] === side; }
   step() {
     if (this.i >= this.o.moves.length) { this.b.set(this.fen, this.o.orient, [], this.last, false); this.done = true; this.o.onEnd(this.errors); return; }
     this.L = legalMoves(this.fen);
     const exp = this.L.moves.find((m) => m.uci === this.o.moves[this.i]);
     if (!exp) { this.o.msg('This position has a move that is not legal - skip it.', 'bad'); return; }
     this.tries = 0;
+    if (!this.mine()) {
+      this.b.set(this.fen, this.o.orient, [], this.last, false);
+      const g = this.gen;
+      this.t = setTimeout(() => {
+        if (g !== this.gen) return;
+        if (this.o.autoMsg) this.o.msg(this.o.autoMsg(this.i, exp), '');
+        this.apply(exp, 'auto');
+      }, 700);
+      return;
+    }
     this.b.set(this.fen, this.o.orient, this.L.moves, this.last, true);
-    this.o.msg(this.o.prompt || 'Your move', '');
+    this.o.msg((this.o.prompt || 'Your move') + (this.o.who ? this.o.who(this.i) : ''), '');
   }
-  apply(m, kind) { this.fen = m.fen; this.last = m.uci; this.played.push({ san: m.san, kind: kind || 'me' }); this.i++; this.o.onUpdate && this.o.onUpdate(this); this.step(); }
+  apply(m, kind) {
+    const k = this.o.kinds ? this.o.kinds[this.i] : kind;
+    this.fen = m.fen; this.last = m.uci; this.played.push({ san: m.san, kind: k || kind || 'me' }); this.i++;
+    this.o.onUpdate && this.o.onUpdate(this); this.step();
+  }
   user(m) {
     const want = this.o.moves[this.i];
-    if (m.uci === want) { this.o.msg('✓ ' + m.san, 'good'); this.apply(m, 'me'); return; }
+    if (m.uci === want) {
+      const why = this.o.why ? this.o.why(this.i) : '';
+      this.o.msg('✓ ' + m.san + (why ? ' - ' + why : ''), 'good'); this.apply(m, 'me'); return;
+    }
     this.tries++;
     if (this.tries < 2) { this.o.msg('✗ ' + m.san + ' is not the move. Try again.', 'bad'); this.b.set(this.fen, this.o.orient, this.L.moves, this.last, true); return; }
     const exp = this.L.moves.find((x) => x.uci === want);
@@ -80,6 +105,21 @@ export class Drill {
     this.o.msg('The move was ' + exp.san, 'bad');
     this.b.set(this.fen, this.o.orient, [], this.last, false);
     this.b.hint = want; this.b.render();
-    setTimeout(() => this.apply(exp, 'me'), 1800);
+    const g = this.gen;
+    this.t = setTimeout(() => { if (g === this.gen) this.apply(exp, 'me'); }, 1800);
   }
+}
+
+// "1.e4 e5 2.Nf3" from played [{san, kind}] starting at `fen`.
+export function movesHtml(played, fen = 'x x w - - 0 1') {
+  const parts = fen.split(' ');
+  let white = parts[1] !== 'b', n = +parts[5] || 1;
+  const out = [];
+  played.forEach((p, i) => {
+    if (white) out.push(`<span class="no">${n}.</span>`); else if (i === 0) out.push(`<span class="no">${n}...</span>`);
+    out.push(`<span class="mv ${esc(p.kind || '')}">${esc(p.san)}</span>`);
+    if (!white) n++;
+    white = !white;
+  });
+  return out.join(' ');
 }

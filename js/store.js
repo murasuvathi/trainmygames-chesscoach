@@ -1,8 +1,8 @@
 // Everything is stored in THIS browser only (IndexedDB). Nothing is sent to any server.
 // If the browser blocks IndexedDB (some private windows), the app still works but forgets everything on reload.
-const DB_NAME = 'chesscoach', VERSION = 1;
+const DB_NAME = 'chesscoach', VERSION = 2;
 let dbPromise = null;
-const mem = { games: new Map(), puzzles: new Map(), activity: [] };
+const mem = { games: new Map(), puzzles: new Map(), activity: [], meta: new Map() };
 export let persistent = true;
 
 function open() {
@@ -12,9 +12,10 @@ function open() {
       const r = indexedDB.open(DB_NAME, VERSION);
       r.onupgradeneeded = () => {
         const d = r.result;
-        d.createObjectStore('games', { keyPath: 'id' });
-        d.createObjectStore('puzzles', { keyPath: 'id' });
-        d.createObjectStore('activity', { autoIncrement: true });
+        if (!d.objectStoreNames.contains('games')) d.createObjectStore('games', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('puzzles')) d.createObjectStore('puzzles', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('activity')) d.createObjectStore('activity', { autoIncrement: true });
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
       };
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
@@ -44,19 +45,24 @@ export async function putPuzzleProgress(p) { mem.puzzles.set(p.id, p); await run
 export async function allActivity() { const r = await run('activity', 'readonly', (s) => s.getAll()); return r ?? mem.activity; }
 export async function addActivity(a) { mem.activity.push(a); await run('activity', 'readwrite', (s) => s.add(a)); }
 
+export async function allMeta() { const r = await run('meta', 'readonly', (s) => s.getAll()); return r ?? [...mem.meta.values()]; }
+export async function getMeta(key) { const r = await run('meta', 'readonly', (s) => s.get(key)); return (r ?? mem.meta.get(key) ?? {}).value ?? null; }
+export async function putMeta(key, value) { mem.meta.set(key, { key, value }); await run('meta', 'readwrite', (s) => s.put({ key, value })); }
+
 export async function clearAll() {
-  mem.games.clear(); mem.puzzles.clear(); mem.activity.length = 0;
-  for (const s of ['games', 'puzzles', 'activity']) await run(s, 'readwrite', (st) => st.clear());
+  mem.games.clear(); mem.puzzles.clear(); mem.activity.length = 0; mem.meta.clear();
+  for (const s of ['games', 'puzzles', 'activity', 'meta']) await run(s, 'readwrite', (st) => st.clear());
   localStorage.removeItem('cc_settings');
 }
 export async function exportAll() {
-  return { app: 'chesscoach', version: 1, exportedAt: new Date().toISOString(), games: await allGames(), puzzles: await allPuzzleProgress(), activity: await allActivity() };
+  return { app: 'chesscoach', version: 1, exportedAt: new Date().toISOString(), games: await allGames(), puzzles: await allPuzzleProgress(), activity: await allActivity(), meta: await allMeta() };
 }
 export async function importAll(obj) {
   if (!obj || obj.app !== 'chesscoach' || !Array.isArray(obj.games)) throw new Error('This file is not a Chess Coach backup.');
   for (const g of obj.games) await putGame(g);
   for (const p of obj.puzzles || []) await putPuzzleProgress(p);
   for (const a of obj.activity || []) await addActivity(a);
+  for (const m of obj.meta || []) await putMeta(m.key, m.value);
   return obj.games.length;
 }
 
