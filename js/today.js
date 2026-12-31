@@ -54,7 +54,7 @@ export async function drawToday(ctx) {
     ? `<div class="plan"><span class="min">10 min</span><div><b>Endgame Day ${egDay.day}: ${esc(egDay.title)}</b><div class="muted">${egStudy ? 'Narrated lesson, then practice' : 'Practice positions (' + egPos(egDay) + ' of ' + egDay.practice.length + ' done)'}</div></div><button class="btn" data-eg="${egDay.day}">${egStudy ? 'Study' : 'Practice'}</button></div>`
     : egRev
       ? `<div class="plan"><span class="min">5 min</span><div><b>Endgame review: Day ${egRev.d.day} position ${egRev.i + 1}</b><div class="muted">${esc(egRev.d.title)} - ${(egRev.r.streak || 0) ? 'clean streak ' + egRev.r.streak : 'needs more practice'}${egRev.r.last ? ', last seen ' + esc(egRev.r.last.slice(0, 10)) : ''}</div></div><button class="btn" data-egp="${egRev.d.day}:${egRev.i}">Practice</button></div>`
-      : `<div class="plan done"><span class="min">10 min</span><div><b>Endgame course</b><div class="muted">All five days complete</div></div><button class="btn l" data-go="endgame">Review</button></div>`);
+      : `<div class="plan done"><span class="min">10 min</span><div><b>Endgame course</b><div class="muted">All ${days.length} days complete</div></div><button class="btn l" data-go="endgame">Review</button></div>`);
   const mistakesLast = games[0].mistakes.length;
   steps.push(`<div class="plan"><span class="min">5 min</span><div><b>Review your latest game</b><div class="muted">${esc(games[0].color)} vs ${esc(games[0].opponent)} on ${esc(lastDate)}: ${mistakesLast} mistake${mistakesLast === 1 ? '' : 's'}</div></div><button class="btn l" data-game="${esc(games[0].id)}">Replay</button></div>`);
 
