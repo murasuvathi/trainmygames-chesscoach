@@ -31,7 +31,10 @@ export async function drawToday(ctx) {
   const pz = games.flatMap(puzzlesOf), pzLeft = pz.filter((p) => !solvedOf(S, p.id)).length;
   const lines = rep && rep.lines ? [...rep.lines].sort((a, b) => (b.hasFix - a.hasFix) || ((prog(a.id).streak || 0) - (prog(b.id).streak || 0))) : [];
   const line = lines.find((l) => (prog(l.id).streak || 0) < 3);
-  let egDay = days.find((d) => !ever(prog(`egl:${d.day}`))) || days.find((d) => d.practice.some((p, i) => !ever(prog(`eg:${d.day}:${i}`)))) || null;
+  const egPos = (d) => d.practice.filter((p, i) => ever(prog(`eg:${d.day}:${i}`))).length;
+  const egDone = (d) => egPos(d) === d.practice.length;
+  let egDay = days.find((d) => !egDone(d)) || null;
+  const egStudy = egDay ? !ever(prog(`egl:${egDay.day}`)) && egPos(egDay) === 0 : false;
   const lastDate = games[0].date.replace(/\./g, '-');
   const steps = [];
   steps.push(pzLeft
@@ -41,7 +44,7 @@ export async function drawToday(ctx) {
     ? `<div class="plan"><span class="min">5 min</span><div><b>Opening line: ${esc(line.color)} ${line.chapter}</b><div class="muted">${esc(line.name)}${line.hasFix ? ' - has a move to fix' : ''}</div></div><button class="btn l" data-learn="${esc(line.id)}">Learn</button><button class="btn" data-test="${esc(line.id)}">Test</button></div>`
     : `<div class="plan"><span class="min">5 min</span><div><b>Openings</b><div class="muted">${rep && rep.lines ? 'All lines learned' : 'Build a trainer from your own games'}</div></div><button class="btn l" data-go="openings">Open</button></div>`);
   steps.push(egDay
-    ? `<div class="plan"><span class="min">10 min</span><div><b>Endgame Day ${egDay.day}: ${esc(egDay.title)}</b><div class="muted">${ever(prog(`egl:${egDay.day}`)) ? 'Practice positions' : 'Narrated lesson, then practice'}</div></div><button class="btn" data-eg="${egDay.day}">${ever(prog(`egl:${egDay.day}`)) ? 'Practice' : 'Study'}</button></div>`
+    ? `<div class="plan"><span class="min">10 min</span><div><b>Endgame Day ${egDay.day}: ${esc(egDay.title)}</b><div class="muted">${egStudy ? 'Narrated lesson, then practice' : 'Practice positions (' + egPos(egDay) + ' of ' + egDay.practice.length + ' done)'}</div></div><button class="btn" data-eg="${egDay.day}">${egStudy ? 'Study' : 'Practice'}</button></div>`
     : `<div class="plan done"><span class="min">10 min</span><div><b>Endgame course</b><div class="muted">All five days complete</div></div><button class="btn l" data-go="endgame">Review</button></div>`);
   const mistakesLast = games[0].mistakes.length;
   steps.push(`<div class="plan"><span class="min">5 min</span><div><b>Review your latest game</b><div class="muted">${esc(games[0].color)} vs ${esc(games[0].opponent)} on ${esc(lastDate)}: ${mistakesLast} mistake${mistakesLast === 1 ? '' : 's'}</div></div><button class="btn l" data-game="${esc(games[0].id)}">Replay</button></div>`);
