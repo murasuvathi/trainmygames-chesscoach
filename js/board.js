@@ -1,5 +1,6 @@
 // The clickable board and the "find the move" drill, using chess.js for the rules.
 import { Chess } from '../vendor/chess/chess.js';
+import { play } from './ui.js';
 
 const pieceUrl = (p) => new URL('../pieces/' + (p === p.toUpperCase() ? 'w' : 'b') + p.toUpperCase() + '.svg', import.meta.url).href;
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,7 +26,25 @@ function parseFen(fen) {
 
 export class Board {
   constructor(el, onMove) { this.el = el; this.onMove = onMove || (() => {}); this.sel = null; this.legal = []; this.orient = 'w'; this.last = null; this.hint = null; this.enabled = false; this.fen = null; }
-  set(fen, orient, legal, last, enabled) { this.fen = fen; this.orient = orient || this.orient; this.legal = legal || []; this.last = last || null; this.enabled = !!enabled; this.sel = null; this.hint = null; this.render(); }
+  set(fen, orient, legal, last, enabled) {
+    const prev = this.fen, prevLast = this.last, fresh = !!last && last !== prevLast && !!prev && prev !== fen;
+    const was = prev ? Object.keys(parseFen(prev)).length : 0, now = Object.keys(parseFen(fen)).length;
+    this.fen = fen; this.orient = orient || this.orient; this.legal = legal || []; this.last = last || null; this.enabled = !!enabled; this.sel = null; this.hint = null; this.render();
+    if (fresh) {
+      const cap = now < was;
+      if (!this.quiet) { this.slide(last); play(cap ? 'capture' : 'move'); } else play(cap ? 'capture' : 'move');
+      this.quiet = false;
+    }
+  }
+  // slide the piece that just moved from its old square to its new one
+  slide(uci) {
+    try {
+      const from = this.el.querySelector(`[data-sq="${uci.slice(0, 2)}"]`), to = this.el.querySelector(`[data-sq="${uci.slice(2, 4)}"]`), pc = to && to.querySelector('.pc');
+      if (!from || !pc || !pc.animate) return;
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+      pc.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'translate(0,0)' }], { duration: 170, easing: 'ease-out' });
+    } catch (e) { /* animation is cosmetic */ }
+  }
   render() {
     const pcs = parseFen(this.fen), files = 'abcdefgh';
     const targets = this.sel ? this.legal.filter((m) => m.uci.slice(0, 2) === this.sel).map((m) => m.uci.slice(2, 4)) : [];
@@ -43,7 +62,37 @@ export class Board {
         (c === 0 ? `<span class="coord r">${rk}</span>` : '') + (r === 7 ? `<span class="coord f">${f}</span>` : '') + '</div>';
     }
     this.el.innerHTML = h;
-    this.el.querySelectorAll('.sq').forEach((d) => { d.onclick = () => this.click(d.dataset.sq); });
+    this.el.onpointerdown = (e) => this.down(e);
+  }
+  sqAt(x, y) { const e = document.elementFromPoint(x, y), q = e && e.closest && e.closest('.sq'); return q && this.el.contains(q) ? q : null; }
+  // drag a piece with finger or mouse; a plain tap still works as tap-to-move
+  down(e) {
+    if (!this.enabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const q = e.target.closest && e.target.closest('.sq'); if (!q) return;
+    const from = q.dataset.sq, pc = q.querySelector('.pc'), x0 = e.clientX, y0 = e.clientY;
+    const mine = this.legal.some((m) => m.uci.slice(0, 2) === from);
+    if (!mine || !pc) { this.click(from); return; }
+    let ghost = null, moved = false;
+    const mv = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+      if (!moved) {
+        moved = true; this.sel = from; this.render();
+        const o = this.el.querySelector(`[data-sq="${from}"]`); o.classList.add('dragfrom');
+        const w = o.getBoundingClientRect().width; ghost = document.createElement('img'); ghost.src = pc.src; ghost.className = 'drag-ghost'; ghost.style.width = w + 'px'; ghost.style.height = w + 'px'; document.body.appendChild(ghost);
+      }
+      ev.preventDefault(); ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+    };
+    const up = (ev) => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (ghost) ghost.remove();
+      if (!moved) { this.click(from); return; }
+      const t = this.sqAt(ev.clientX, ev.clientY), to = t && t.dataset.sq;
+      if (!to || to === from) { this.render(); return; }
+      this.sel = from; this.quiet = true; this.click(to);
+      this.quiet = false;
+      if (this.sel === from && this.enabled) this.render();   // not a legal target
+    };
+    window.addEventListener('pointermove', mv, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
   click(sq) {
     if (!this.enabled) return;
@@ -98,7 +147,7 @@ export class Drill {
       const why = this.o.why ? this.o.why(this.i) : '';
       this.o.msg('✓ ' + m.san + (why ? ' - ' + why : ''), 'good'); this.apply(m, 'me'); return;
     }
-    this.tries++;
+    this.tries++; play('bad');
     if (this.tries < 2) { this.o.msg('✗ ' + m.san + ' is not the move. Try again.', 'bad'); this.b.set(this.fen, this.o.orient, this.L.moves, this.last, true); return; }
     const exp = this.L.moves.find((x) => x.uci === want);
     this.errors++;

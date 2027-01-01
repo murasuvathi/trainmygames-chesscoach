@@ -8,6 +8,7 @@ import { Board, Drill, esc } from './board.js';
 import { drawEndgame, openLesson, openPractice } from './endgame.js';
 import { drawOpenings, openLineById } from './openings.js';
 import { drawToday } from './today.js';
+import { initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const TABS = ['start', 'today', 'games', 'puzzles', 'openings', 'endgame', 'progress', 'privacy'];
@@ -42,11 +43,14 @@ function show(t) {
   S.tab = t; S.pzCur = null; S.nav = null;
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === t));
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  markNav(t);
   if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
   ({ start: drawStart, today: () => drawToday(ctx), games: drawGames, puzzles: loadPuzzles, openings: () => drawOpenings(ctx), endgame: () => drawEndgame(ctx), progress: drawProgress, privacy: drawPrivacy })[t]();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('#nav button').forEach((b) => { b.onclick = () => show(b.dataset.t); });
+initTheme();
+let markNav = initNav((t) => show(t));
 
 async function reload() {
   S.games = await store.allGames();
@@ -450,3 +454,4 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 window.__app = { S, reload, show, store, ctx };   // handy for tests
 await reload();
 show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.games.length ? 'today' : 'start'));
+maybeWelcome({ hasGames: S.games.length > 0, onStart: () => { show('start'); const i = document.querySelector('#start input'); if (i) i.focus(); } });

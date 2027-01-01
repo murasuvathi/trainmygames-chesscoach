@@ -30,3 +30,10 @@ Test locally: `python3 -m http.server 8000` in this folder, then open http://loc
 * **Privacy & data** - backup, restore, delete everything
 
 Not included from the private trainer: the nightly scheduled review, PIN login and the server settings (they need a server).
+
+
+## Interface
+- Phone: bottom tab bar (Today, Practice, Games, Progress, More). Desktop keeps the top tabs.
+- Board: tap-to-move or drag a piece, slide animation, move sounds (mute button in the header).
+- Colour theme follows the device; the header button switches automatic / light / dark.
+- First visit shows a short welcome that leads to connecting games.
