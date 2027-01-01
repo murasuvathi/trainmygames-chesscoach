@@ -240,3 +240,7 @@ nav button{color:#d0d0d8}nav button.on{background:#5ab0ff;color:#06111f}
 .board{border-radius:0;box-shadow:0 0 0 1px #120a04,0 0 0 7px #4a2f1a,0 0 0 8px #8a6032,0 0 0 9px #120a04,0 14px 26px rgba(0,0,0,.4)}
 .bcol{flex:none;display:flex;flex-direction:column;gap:10px;min-width:0}
 .bcol .mvbox{margin:0}
+
+/* v5 logo image */
+img.logo{width:36px;height:36px;border-radius:9px;background:none;padding:0;display:block;object-fit:contain}
+img.wlogo{width:56px;height:56px;border-radius:14px;background:none;display:block}

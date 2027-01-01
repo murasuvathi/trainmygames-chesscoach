@@ -91,7 +91,7 @@ export function initNav(show) {
 export function maybeWelcome({ hasGames, onStart }) {
   if (hasGames || ls.get('cc_welcome', '') === 'done') return;
   const w = document.getElementById('welcome'); if (!w) return;
-  w.innerHTML = `<div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wt"><div class="wlogo">\u265E</div><h2 id="wt">Welcome to Chess Coach</h2>
+  w.innerHTML = `<div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wt"><img class="wlogo" src="icons/logo.svg" alt="" width="56" height="56"><h2 id="wt">Welcome to Chess Coach</h2>
     <p class="muted" style="font-size:15px;margin:0 0 14px">Turn your own games into a training plan. Free, private, and it all runs in your browser.</p>
     <ol class="wsteps"><li><b>Connect your games</b><span>Type a Lichess or Chess.com name, or upload a PGN file.</span></li>
     <li><b>We find your mistakes</b><span>Stockfish checks every move on your device. Nothing is uploaded.</span></li>
