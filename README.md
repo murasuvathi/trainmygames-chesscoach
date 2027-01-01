@@ -25,7 +25,7 @@ Test locally: `python3 -m http.server 8000` in this folder, then open http://loc
 * **Games** - replay with advantage graph and mistakes marked
 * **Puzzles** - made from your own mistakes (arrow keys, hint, answer)
 * **Openings** - repertoire built from your own games, checked by Stockfish, with Learn and Test modes
-* **Endgames** - seven-day course (`data/curriculum.json`, more days can be added there) with narrated lessons and practice positions
+* **Endgames** - nine-day course (`data/curriculum.json`, more days can be added there) with narrated lessons and practice positions
 * **Progress** - improvement against the previous period or your first games, time analysis, patterns
 * **Privacy & data** - backup, restore, delete everything
 
