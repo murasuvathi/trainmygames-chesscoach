@@ -38,7 +38,7 @@ function areasOf(games, con) {
 
 // ---- Skill ladder: six stages named after the pieces, filled in by the practice puzzles the player has solved ----
 const STAGES = [
-  { k: 'Basics', p: 'wP', c: '#3fbf85', d: 'Checks, captures and loose pieces', codes: ['MC', 'HP', 'OM', 'OP', 'QE'] },
+  { k: 'Basics', p: 'wP', c: '#22c5d9', d: 'Checks, captures and loose pieces', codes: ['MC', 'HP', 'OM', 'OP', 'QE'] },
   { k: 'Tactics', p: 'wN', c: '#4c8dff', d: 'Forks, pins, sacrifices and mates', codes: ['FK', 'PS', 'DA', 'SC', 'MM'] },
   { k: 'Strategy', p: 'wB', c: '#8b6cf6', d: 'Trades, pawns and a good plan', codes: ['TR', 'PW', 'PL', 'IN'] },
   { k: 'Defence', p: 'wR', c: '#f5a524', d: 'Keep the king and pieces safe', codes: ['KS', 'BR', 'AM'] },
