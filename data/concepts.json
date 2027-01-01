@@ -298,5 +298,60 @@
   ],
   "practice": "MM",
   "study": "Practise mating patterns from the attacker's side so you recognise them in your own games."
+ },
+ "OP": {
+  "name": "Opening principles",
+  "tag": "Develop, control the centre, castle",
+  "what": "A move in the first phase of the game that broke an opening principle: a piece was not developed, the centre was given up, the same piece moved twice, or the king stayed in the middle.",
+  "why": "Out of book, it is easy to play a move that looks active but costs time. Small opening inaccuracies add up before the middlegame starts.",
+  "habit": [
+   "Develop a knight or bishop every move until all minor pieces are out.",
+   "Fight for the centre (e4, d4, e5, d5) with pawns and pieces.",
+   "Castle early, then connect the rooks.",
+   "Do not move the same piece twice, and do not grab pawns with the queen, unless it wins something."
+  ],
+  "study": "Use your own opening puzzles below, and learn your lines on the Openings tab.",
+  "link": "openings",
+  "noPuzzles": true
+ },
+ "IN": {
+  "name": "Small inaccuracy (close alternatives)",
+  "tag": "Not a blunder: a better move was only slightly better",
+  "what": "A move that lost a little (3-8 win %), where several moves were nearly as good. The engine still found one that was a bit better.",
+  "why": "These are normal, even for strong players. They matter when many pile up, or when they happen in a close game.",
+  "habit": [
+   "Do not worry about single inaccuracies. Focus on the big mistakes first.",
+   "When two moves look equal, prefer the one that improves your worst piece or keeps things safe.",
+   "Look at the engine move: what does it improve that yours does not?"
+  ],
+  "study": "Review these in the game list. They are the lowest priority.",
+  "noPuzzles": true
+ },
+ "PW": {
+  "name": "Weakening pawn move",
+  "tag": "Pawns cannot go back",
+  "what": "A pawn move that left holes, weakened the king, or changed the structure in a way that helped the opponent.",
+  "why": "Pawn moves are permanent. Each one leaves squares that a pawn can no longer guard.",
+  "habit": [
+   "Before a pawn move, ask: which squares can this pawn no longer protect?",
+   "Avoid pawn moves in front of your own king unless you have a clear reason.",
+   "Do not make pawn moves just to 'do something'. Improve a piece instead."
+  ],
+  "study": "Practise with your own puzzles below. In each one the pawn move was not the best choice.",
+  "noPuzzles": true
+ },
+ "PL": {
+  "name": "Positional mistake (plan and piece activity)",
+  "tag": "No tactic missed, but a worse plan",
+  "what": "A quiet move that gave up ground: a piece became passive, the opponent's plan was ignored, or a chance to improve was passed up. No immediate tactic was missed.",
+  "why": "Without a tactic to calculate, the move is chosen by feel. It helps to have a checklist.",
+  "habit": [
+   "Find your worst-placed piece and improve it.",
+   "Ask what the opponent wants to do next, and whether your move stops it.",
+   "Look at open files and diagonals, and put rooks and bishops on them.",
+   "Keep your pieces protecting each other."
+  ],
+  "study": "Practise with your own puzzles below. Compare your move with the engine move: which piece does it improve?",
+  "noPuzzles": true
  }
 }

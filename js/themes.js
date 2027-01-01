@@ -116,7 +116,7 @@ function allowed(fen, san) {
 }
 
 const classified = new Map();
-// m: { fen, played, best, bestLine, wpBefore, loss }   ->  [{ code, note }]   (most specific first)
+// m: { fen, played, best, bestLine, wpBefore, loss, gap, phase, codes }   ->  [{ code, note }]   (most specific first)
 export function classify(m) {
   const key = [m.fen, m.played, m.best].join('|');
   if (classified.has(key)) return classified.get(key);
@@ -155,6 +155,14 @@ export function classify(m) {
         add('XT', `You were ahead, and ${bm.san} was an even trade. When ahead, trade pieces: there is less counterplay and your extra material counts for more.`);
     }
     if (winning && (m.loss || 0) >= 15) add('NC', `You were clearly ahead (about ${Math.round(m.wpBefore)}% winning chances) and this move gave away ${Math.round(m.loss)}%.`);
+    // Mistakes with no tactic behind them: still give them a name
+    if (!out.some((o) => o.code !== 'NC') && !(m.codes || []).some((x) => !['OT', 'LT', 'TM'].includes(x))) {
+      const loss = m.loss || 0, small = (m.gap != null && m.gap < 8) && loss < 8;
+      if (m.phase === 'opening') add('OP', `${m.played} cost ${Math.round(loss)}% in the opening. Quiet opening mistakes are usually about development, the centre or the king: the engine preferred ${m.best}.`);
+      else if (small) add('IN', `${m.played} was a small inaccuracy: several moves were close, and the engine slightly preferred ${m.best}.`);
+      else if (pm && pm.piece === 'p' && !pm.captured) add('PW', `The pawn move ${m.played} cannot be taken back and changed the structure. The engine preferred ${m.best}.`);
+      else add('PL', `A quiet positional mistake: no immediate tactic was missed, but ${m.played} gave up ground compared with ${m.best}. Think about piece activity and the opponent's plan.`);
+    }
   } catch (e) { /* classification is a bonus; never break the page */ }
   classified.set(key, out);
   return out;

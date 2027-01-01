@@ -3,17 +3,17 @@ import { Board, Drill, esc } from './board.js';
 import { loadConcepts } from './concepts.js';
 import { classify } from './themes.js';
 import { puzzlesOf } from './analysis.js';
-const pzCodes = (x) => [...new Set([...classify({ fen: x.fen, played: x.played, best: x.answer, bestLine: x.line, wpBefore: x.wp, loss: x.loss }).map((o) => o.code), ...(x.codes || [])])];
+const pzCodes = (x) => [...new Set([...classify({ fen: x.fen, played: x.played, best: x.answer, bestLine: x.line, wpBefore: x.wp, loss: x.loss, gap: x.gap, phase: x.phase, codes: x.codes }).map((o) => o.code), ...(x.codes || [])])];
 
 const ever = (p) => ((p && p.streak) || 0) > 0 || ((p && p.wins) || 0) > 0;
-const ORDER = ['TR', 'XT', 'FK', 'AF', 'PS', 'DA', 'BR', 'MM', 'AM', 'MC', 'OM', 'HP', 'KS', 'SC', 'NC', 'EG', 'TM', 'LT', 'QE'];
+const ORDER = ['TR', 'XT', 'FK', 'AF', 'PS', 'DA', 'BR', 'MM', 'AM', 'MC', 'OM', 'HP', 'KS', 'SC', 'NC', 'EG', 'OP', 'PW', 'PL', 'IN', 'TM', 'LT', 'QE'];
 const pzOf = (con, code) => (con[code].practice ? con[con[code].practice].puzzles : con[code].puzzles) || [];
 const pzCode = (con, code) => con[code].practice || code;
 
 function areasOf(games, con) {
   const a = {};
   games.forEach((g) => (g.mistakes || []).forEach((m) => {
-    const cl = classify({ fen: m.fen, played: m.played, best: m.best, bestLine: m.bestLine, wpBefore: m.wpBefore, loss: m.loss });
+    const cl = classify({ fen: m.fen, played: m.played, best: m.best, bestLine: m.bestLine, wpBefore: m.wpBefore, loss: m.loss, gap: m.gap, phase: m.phase, codes: m.codes });
     const codes = [...new Set([...cl.map((o) => o.code), ...(m.codes || [])])];
     codes.forEach((c) => {
       if (c === 'OT' || !con[c]) return;

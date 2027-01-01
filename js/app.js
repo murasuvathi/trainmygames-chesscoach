@@ -42,6 +42,15 @@ const ctx = {
   openEndgamePos: async (d, i) => { S.egView = 'days'; show('endgame'); await openPractice(ctx, d, i); },
 };
 
+// Names shown next to a mistake in the game review: the stored types plus the specific ones worked out from the position.
+function mistakeTags(m) {
+  const cl = classify({ fen: m.fen, played: m.played, best: m.best, bestLine: m.bestLine, wpBefore: m.wpBefore, loss: m.loss, gap: m.gap, phase: m.phase, codes: m.codes });
+  const con = S.con || {}, codes = [...new Set([...cl.map((o) => o.code), ...(m.codes || []).filter((c) => c !== 'OT')])];
+  const tags = codes.map((c) => { const n = (con[c] && con[c].name) || CODE_NAMES[c] || c, note = (cl.find((o) => o.code === c) || {}).note || ''; return `<span class="tag fix" title="${esc(note || n)}">${esc(n)}</span>`; }).join(' ');
+  const first = cl.find((o) => o.note);
+  return tags + (first ? `<div class="muted">${esc(first.note)}</div>` : '');
+}
+
 // ---------------------------------------------------------------- tabs
 function show(t) {
   if (!TABS.includes(t)) t = 'start';
@@ -59,6 +68,7 @@ let markNav = initNav((t) => show(t));
 
 async function reload() {
   S.games = await store.allGames();
+  try { S.con = await loadConcepts(); } catch (e) { S.con = S.con || {}; }
   S.puzzleProg = new Map((await store.allPuzzleProgress()).map((p) => [p.id, p]));
   const keys = [...new Set(S.games.map(key))].sort();
   const saved = store.getSettings().who;
@@ -240,7 +250,7 @@ function drawReview() {
       <div class="sub">Moves</div><div class="mvlist" id="rvMoves">${moves}</div>
       <div class="hintbar"><span class="kbd">&larr;</span><span class="kbd">&rarr;</span> step &nbsp;<span class="kbd">Home</span><span class="kbd">End</span> start / end</div></div></div>
     <div class="sub">Your mistakes</div><div id="rvMis">${g.mistakes.length ? g.mistakes.sort((a, b) => a.ply - b.ply).map((m) => `<div class="mis-item"><button class="lk" data-p="${m.ply}">Move ${m.moveNo}: ${esc(m.played)}</button> lost ${m.loss} win %. Better: <b>${esc(m.best || '?')}</b>
-      ${m.codes.filter((c) => c !== 'OT').map((c) => `<span class="tag fix" title="${esc(CODE_NAMES[c] || '')}">${esc(CODE_NAMES[c] || c)}</span>`).join(' ')}${m.bestLine ? `<div class="muted">Line: ${esc(m.bestLine)}</div>` : ''}</div>`).join('') : '<div class="okmsg">No mistakes of 3+ win % in this game. Well played!</div>'}</div></div>`;
+      ${mistakeTags(m)}${m.bestLine ? `<div class="muted">Line: ${esc(m.bestLine)}</div>` : ''}</div>`).join('') : '<div class="okmsg">No mistakes of 3+ win % in this game. Well played!</div>'}</div></div>`;
   $('#rvBack').onclick = () => { S.review = null; drawGames(); };
   $('#rvDel').onclick = async () => { if (confirm('Delete this game from this browser?')) { await store.deleteGame(g.id); S.review = null; await reload(); drawGames(); } };
   box.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => rvGo(+b.dataset.p); });
@@ -275,14 +285,14 @@ function rvGo(p) {
 async function loadPuzzles() {
   const box = $('#puzzles');
   const full = myGames().sort(sortGames).flatMap(puzzlesOf);
-  full.forEach((x) => { const cl = classify({ fen: x.fen, played: x.played, best: x.answer, bestLine: x.line, wpBefore: x.wp, loss: x.loss }); x.notes = cl; x.codes = [...new Set([...cl.map((o) => o.code), ...(x.codes || [])])]; });
+  full.forEach((x) => { const cl = classify({ fen: x.fen, played: x.played, best: x.answer, bestLine: x.line, wpBefore: x.wp, loss: x.loss, gap: x.gap, phase: x.phase, codes: x.codes }); x.notes = cl; x.codes = [...new Set([...cl.map((o) => o.code), ...(x.codes || [])])]; });
   try { S.con = await loadConcepts(); } catch (e) { S.con = S.con || {}; }
   const th = S.pzTheme && full.some((x) => (x.codes || []).includes(S.pzTheme)) ? S.pzTheme : '';
   if (!th) S.pzTheme = '';
   const list = th ? full.filter((x) => (x.codes || []).includes(th)) : full;
   S.pz = { all: list, full, q: [], i: 0, mode: S.pz ? S.pz.mode : 'due', tok: 0 };
   if (!list.length) {
-    box.innerHTML = `<div class="card"><h2>No puzzles yet</h2><p class="muted">${myGames().length ? 'No big mistakes (5+ win %) were found in your games - nice. Analyse more games to get puzzles.' : 'Puzzles are made from your own mistakes. Analyse some games on the Start tab first.'}</p></div>`;
+    box.innerHTML = `<div class="card"><h2>No puzzles yet</h2><p class="muted">${myGames().length ? 'No big mistakes (3+ win %) were found in your games - nice. Analyse more games to get puzzles.' : 'Puzzles are made from your own mistakes. Analyse some games on the Start tab first.'}</p></div>`;
     return;
   }
   setPzMode(S.pz.mode);
@@ -313,7 +323,7 @@ function showPuzzle(i) {
     <div class="seg"><button id="mDue" class="${P.mode === 'due' ? 'on' : ''}">Unsolved first</button><button id="mNew" class="${P.mode === 'new' ? 'on' : ''}">Newest first</button></div>${themeSel(P)}</div>
     <div class="trainer"><div class="board" id="pzBoard"></div><div class="panel">
     <div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" id="pzMsg"></div>
-    <div class="muted">In the game you played <b>${esc(p.played)}</b> (lost ${p.loss} win %). Find the better move. <span class="tag">${esc(CODE_NAMES[p.theme] || p.theme)}</span></div>
+    <div class="muted">In the game you played <b>${esc(p.played)}</b> (lost ${p.loss} win %). Find the better move. <span class="tag">${esc((S.con && S.con[p.codes[0]] && S.con[p.codes[0]].name) || CODE_NAMES[p.theme] || p.theme)}</span></div>${p.quiet ? '<div class="muted">A quiet position: a few moves are close. Only the engine\'s first choice counts here, so use Show answer if you think another move is as good.</div>' : ''}
     <div id="pzLine"></div>
     <div class="row" style="margin-top:12px"><button class="btn g" id="pzPrev">&larr; Previous</button><button class="btn" id="pzNext">Next puzzle &rarr;</button><button class="btn l" id="pzHint">Hint</button><button class="btn l" id="pzAns">Show answer</button>${p.url ? `<a target="_blank" rel="noopener" href="${esc(p.url)}">open the game</a>` : ''}</div>
     <div class="hintbar"><span class="kbd">&larr;</span> previous &nbsp;<span class="kbd">&rarr;</span> next &nbsp;<span class="kbd">H</span> hint &nbsp;<span class="kbd">A</span> answer</div></div></div>${conceptHtml(S.con || {}, p)}</div>`;
