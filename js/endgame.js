@@ -72,7 +72,7 @@ export async function drawEndgame(ctx) {
   const view = S.egView === 'themes' ? 'themes' : 'days';
   const tabs = `<div class="seg" id="egView"><button data-v="days" class="${view === 'days' ? 'on' : ''}">Daily course</button><button data-v="themes" class="${view === 'themes' ? 'on' : ''}">Practise by theme</button></div>`;
   if (view === 'days') {
-    box.innerHTML = `<div class="card"><h2>Endgame course</h2><p class="muted" style="margin:0 0 10px">${days.length} short days, from basic checkmates to pawn, rook, bishop, queen and knight endings. Each day: a narrated lesson, then practice positions you play on the board. Work in order - Today suggests the next day.</p>${tabs}</div>` +
+    box.innerHTML = `<div class="card"><h2>Endgame course</h2><p class="muted" style="margin:0 0 10px">${days.length} short days, from basic checkmates to pawn, rook, bishop, queen, knight and queen-and-rook endings. Each day: a narrated lesson, then practice positions you play on the board. Work in order - Today suggests the next day.</p>${tabs}</div>` +
       days.map((d) => `<div class="card pad"><h2>Day ${d.day}: ${esc(d.title)} ${studied(d) ? '<span class="tag ok">lesson done</span>' : ''}</h2>
        <div class="muted">${d.lessons.map((l) => esc(l.title)).join(' &middot; ')}</div>
        <div class="row" style="margin:10px 0"><button class="btn" data-lesson="${d.day}">&#9654; ${studied(d) ? 'Replay lesson' : 'Study lesson'}</button><span class="tag">${doneN(d)} / ${d.practice.length} positions done</span></div>
