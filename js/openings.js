@@ -208,7 +208,7 @@ function openLine(ctx, rep, id, mode) {
   const l = rep.lines.find((x) => x.id === id); if (!l) return;
   const box = $('#openings'), side = l.color === 'White' ? 'w' : 'b';
   box.innerHTML = `<div class="card"><div class="row"><button class="btn g" id="opBack">&larr; All lines</button><b>${esc(l.color)} ${l.chapter}: ${esc(l.name)}</b> <span class="tag">${mode === 'learn' ? 'Learn' : 'Test'}</span></div>
-    <div class="trainer" style="margin-top:12px"><div class="board" id="opBoard"></div><div class="panel"><div class="msg" id="opMsg"></div><div class="moves" id="opMoves"></div><div id="opNote"></div><div class="row" id="opBtns"></div>
+    <div class="trainer" style="margin-top:12px"><div class="board" id="opBoard"></div><div class="panel"><div class="msg" role="status" aria-live="polite" id="opMsg"></div><div class="moves" id="opMoves"></div><div id="opNote"></div><div class="row" id="opBtns"></div>
     ${mode === 'learn' ? '<div class="hintbar"><span class="kbd">&larr;</span> back <span class="kbd">&rarr;</span> next</div>' : ''}</div></div></div>`;
   let drill = null;
   $('#opBack').onclick = () => { drill && drill.stop(); S.nav = null; drawOpenings(ctx); };

@@ -65,6 +65,12 @@ export async function drawToday(ctx) {
   const focus = Object.entries(codes).sort((a, b) => b[1] - a[1]).slice(0, 2);
   const res = { W: 0, L: 0, D: 0 };
   recent.forEach((g) => { res[g.result] = (res[g.result] || 0) + 1; });
+  const openMis = games.slice(0, 10).reduce((n, g) => n + (g.mistakes || []).filter((m) => m.phase === 'opening').length, 0), endMis = games.slice(0, 10).reduce((n, g) => n + (g.mistakes || []).filter((m) => m.phase === 'endgame').length, 0);
+  const whys = [focus.length ? `Your most frequent mistake type is "${CODE_NAMES[focus[0][0]] || focus[0][0]}".` : 'They come from the moves that cost you the most.',
+    openMis ? `${openMis} of your recent mistakes came in the opening.` : 'Knowing your lines saves thinking time for later.',
+    endMis ? `${endMis} of your recent mistakes came in endgames.` : 'Endgame skill turns winning positions into wins.',
+    'Seeing your own mistakes on the board makes them stick.'];
+  steps.forEach((h, k) => { steps[k] = h.replace('</div></div><button', `</div><div class="why">${esc(whys[k] || '')}</div></div><button`); });
 
   // ---- targets ----
   const row = (k) => R.compare.previous.rows.find((r) => r.key === k);
@@ -75,16 +81,26 @@ export async function drawToday(ctx) {
   const mi = row('mistakes'); if (mi && mi.cur != null) tg.push(['Mistakes per game', 'fewer than the 14 days before', `${mi.cur}${mi.prev != null ? ' (before: ' + mi.prev + ')' : ''}`, mi.prev == null ? null : mi.cur < mi.prev]);
   tg.push(['Days trained in the last 7', '5 or more', String(week), week >= 5]);
 
-  box.innerHTML = `<div class="stats"><div class="tile"><b>${nLines}</b><span>Opening lines trained</span></div><div class="tile"><b>${nPz}</b><span>Puzzles solved</span></div><div class="tile"><b>${nEg}</b><span>Endgame positions done</span></div><div class="tile"><b>${pr.streak}</b><span>Day streak</span></div></div>
+  // ---- hero: today's goal ring, streak, one big button ----
+  const goal = 10, todayN = pr.calendar.length ? pr.calendar[pr.calendar.length - 1].total : 0, streak = pr.streak || 0, firstRun = !(nLines + nPz + nEg + todayN);
+  const hr = new Date().getHours(), hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const C = 2 * Math.PI * 34, frac = Math.min(1, todayN / goal);
+  const ring = `<svg class="ringsvg" viewBox="0 0 80 80" role="img" aria-label="${todayN} of ${goal} exercises done today"><circle cx="40" cy="40" r="34" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="40" cy="40" r="34" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 40 40)"/><text x="40" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)">${todayN}</text><text x="40" y="53" text-anchor="middle" font-size="10" fill="var(--mut)">of ${goal}</text></svg>`;
+  const heroLine = firstRun ? 'Start with one puzzle from your own game. It takes about two minutes.' : todayN >= goal ? "Today's goal is reached. Anything more is a bonus." : `${goal - todayN} more exercise${goal - todayN === 1 ? '' : 's'} to reach today's goal.`;
+  const hero = `<div class="card hero2"><div class="ringbox">${ring}</div><div class="hbody"><h2 style="margin:0">${hello}</h2><div class="muted" style="margin:4px 0 10px">${heroLine}</div>
+    <div class="row"><button class="btn big" id="tdStart" type="button">${firstRun ? 'Start my first puzzle' : todayN >= goal ? 'Keep practising' : "Start today's training"}</button>${streak ? `<span class="streak" title="Days in a row with training">&#128293; ${streak} day streak</span>` : '<span class="muted">Train today to start a streak.</span>'}</div></div></div>`;
+  const tiles = firstRun ? '' : `<div class="stats"><div class="tile"><b>${nLines}</b><span>Opening lines trained</span></div><div class="tile"><b>${nPz}</b><span>Puzzles solved</span></div><div class="tile"><b>${nEg}</b><span>Endgame positions done</span></div><div class="tile"><b>${streak}</b><span>Day streak</span></div></div>`;
+  box.innerHTML = hero + tiles + `
    <div class="grid">
    <div class="card"><h2>Today's plan <span class="muted">about 30 minutes</span></h2>${steps.join('')}</div>
    <div class="card"><h2>Your last ${recent.length} games</h2><div class="chips"><span class="chip w">${res.W} won</span><span class="chip l">${res.L} lost</span><span class="chip">${res.D} drawn</span></div>
      <div class="muted" style="margin:8px 0">Latest game: ${esc(lastDate)}</div>
      ${focus.length ? `<div class="note"><b>Focus:</b> ${focus.map(([k, v]) => `${esc(CODE_NAMES[k] || k)} (${v}x)`).join(', ')}</div>` : '<div class="okmsg">No repeated mistake type yet.</div>'}
      <div class="row"><button class="btn l" data-go="games">All games</button><button class="btn l" data-go="progress">Progress report</button></div></div>
-   <div class="card"><h2>Weekly targets</h2><table>${tg.map((t) => `<tr><td>${esc(t[0])}</td><td class="muted">${esc(t[1])}</td><td><b>${esc(t[2])}</b></td><td>${t[3] == null ? '' : t[3] ? '<span class="tag ok">on target</span>' : '<span class="tag fix">to improve</span>'}</td></tr>`).join('')}</table></div>
+   <div class="card"><h2>Weekly targets</h2><p class="muted" style="margin:0 0 6px">Small goals to aim for: your number, then the goal.</p><table>${tg.map((t) => `<tr><td>${esc(t[0])}</td><td><b>${esc(t[2])}</b></td><td class="muted">goal: ${esc(t[1])}</td><td>${t[3] == null ? '' : t[3] ? '<span class="tag ok">on target</span>' : '<span class="tag fix">to improve</span>'}</td></tr>`).join('')}</table></div>
    </div>`;
   box.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => ctx.show(b.dataset.go); });
+  const ts = box.querySelector('#tdStart'); if (ts) ts.onclick = () => { const b = box.querySelector('.plan:not(.done) button') || box.querySelector('.plan button'); if (b) b.click(); };
   box.querySelectorAll('[data-game]').forEach((b) => { b.onclick = () => ctx.openReviewById(b.dataset.game); });
   box.querySelectorAll('[data-learn]').forEach((b) => { b.onclick = () => ctx.openLine(b.dataset.learn, 'learn'); });
   box.querySelectorAll('[data-test]').forEach((b) => { b.onclick = () => ctx.openLine(b.dataset.test, 'test'); });

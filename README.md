@@ -41,3 +41,11 @@ Not included from the private trainer: the nightly scheduled review, PIN login a
 - **Improve** tab: your mistakes grouped by type (`data/concepts.json` holds the theory), with practice positions per type (`data/concept_puzzles.json`, checked with Stockfish).
 - **Puzzles** tab: filter by mistake type, and each puzzle has a "Why this went wrong" note that explains the idea and your exact mistake.
 - The mistake names (incorrect trade, fork, pin/skewer, discovered attack, back rank, missed/allowed mate, trades when ahead ...) are worked out in `js/themes.js` from each stored position, so games analysed earlier get them too.
+
+## v2 polish
+- One-row header with Today, Games, Improve, Practice and More menus; bottom bar on phones; player selector beside the theme and sound buttons.
+- Today: daily goal ring, streak, one big "Start today's training" button, and a "why" line under each task.
+- Board: arrows for the answer, lessons and the game review (red = your move, green = better), and a box to type moves (keyboard / screen reader friendly).
+- Games: filters, sorting and the biggest mistake of each game. Improve: icons, examples, trend and a per-game chart.
+- Installable and works offline (`sw.js`, `manifest.webmanifest`); contrast-checked colours; reduced-motion support; skip link.
+- "Was this note useful?" answers are saved in this browser only (`cc_fb` in localStorage).

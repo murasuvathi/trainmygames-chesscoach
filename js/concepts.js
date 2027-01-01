@@ -72,8 +72,25 @@ export function conceptHtml(con, p) {
   const k = con[code], others = (p.codes || []).filter((x) => x !== code && x !== 'OT' && con[x]);
   return `<details class="concept" open><summary><b>Why this went wrong</b> <span class="tag fix">${esc(k.name)}</span></summary>
     <div class="cbody"><div id="pzWhat" class="cwhat"></div>
-    <p><b>The idea.</b> ${esc(k.what)}</p><p><b>Why it happens.</b> ${esc(k.why)}</p>
-    <p style="margin-bottom:4px"><b>Next time:</b></p><ul>${k.habit.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+    <p><b>The idea.</b> ${esc(k.what)}</p>
+    <p style="margin-bottom:4px"><b>Next time:</b></p><ul>${k.habit.slice(0, 3).map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
     ${others.length ? `<p class="muted">Also flagged: ${others.map((x) => esc(con[x].name)).join(', ')}.</p>` : ''}
-    <button class="btn l" data-imp="${code}" type="button">More about this area &rarr;</button></div></details>`;
+    <button class="btn l" data-imp="${code}" type="button">More about this area &rarr;</button>
+    <div class="fb" data-fb="note:${code}">Was this note useful? <button data-v="1" type="button" aria-label="Yes, useful">&#128077; Yes</button><button data-v="0" type="button" aria-label="No, not useful">&#128078; No</button></div></div></details>`;
+}
+
+// "Was this useful?" answers are kept in this browser only (nothing is sent anywhere).
+export function wireFeedback(root) {
+  let all = []; try { all = JSON.parse(localStorage.getItem('cc_fb') || '[]'); } catch (e) { /* ignore */ }
+  root.querySelectorAll('[data-fb]').forEach((box) => {
+    const id = box.dataset.fb, mine = all.find((x) => x.id === id);
+    box.querySelectorAll('button').forEach((b) => {
+      if (mine && String(mine.v) === b.dataset.v) b.classList.add('on');
+      b.onclick = () => {
+        all = all.filter((x) => x.id !== id); all.push({ id, v: +b.dataset.v, t: new Date().toISOString() });
+        try { localStorage.setItem('cc_fb', JSON.stringify(all.slice(-300))); } catch (e) { /* ignore */ }
+        box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      };
+    });
+  });
 }

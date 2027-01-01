@@ -25,11 +25,12 @@ function parseFen(fen) {
 }
 
 export class Board {
-  constructor(el, onMove) { this.el = el; this.onMove = onMove || (() => {}); this.sel = null; this.legal = []; this.orient = 'w'; this.last = null; this.hint = null; this.enabled = false; this.fen = null; }
-  set(fen, orient, legal, last, enabled) {
+  constructor(el, onMove) { this.el = el; this.initMoveBox(el); this.onMove = onMove || (() => {}); this.sel = null; this.legal = []; this.orient = 'w'; this.last = null; this.hint = null; this.arrows = []; this.enabled = false; this.fen = null; }
+  set(fen, orient, legal, last, enabled, arrows) {
     const prev = this.fen, prevLast = this.last, fresh = !!last && last !== prevLast && !!prev && prev !== fen;
     const was = prev ? Object.keys(parseFen(prev)).length : 0, now = Object.keys(parseFen(fen)).length;
-    this.fen = fen; this.orient = orient || this.orient; this.legal = legal || []; this.last = last || null; this.enabled = !!enabled; this.sel = null; this.hint = null; this.render();
+    this.fen = fen; this.orient = orient || this.orient; this.legal = legal || []; this.last = last || null; this.enabled = !!enabled;
+    if (this.form) { this.form.hidden = !this.enabled || !this.legal.length; } this.sel = null; this.hint = null; this.arrows = arrows || []; this.render();
     if (fresh) {
       const cap = now < was;
       if (!this.quiet) { this.slide(last); play(cap ? 'capture' : 'move'); } else play(cap ? 'capture' : 'move');
@@ -40,7 +41,7 @@ export class Board {
   slide(uci) {
     try {
       const from = this.el.querySelector(`[data-sq="${uci.slice(0, 2)}"]`), to = this.el.querySelector(`[data-sq="${uci.slice(2, 4)}"]`), pc = to && to.querySelector('.pc');
-      if (!from || !pc || !pc.animate) return;
+      if (!from || !pc || !pc.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
       const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
       pc.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'translate(0,0)' }], { duration: 170, easing: 'ease-out' });
     } catch (e) { /* animation is cosmetic */ }
@@ -62,7 +63,36 @@ export class Board {
         (c === 0 ? `<span class="coord r">${rk}</span>` : '') + (r === 7 ? `<span class="coord f">${f}</span>` : '') + '</div>';
     }
     this.el.innerHTML = h;
+    const svg = this.arrowSvg(); if (svg) this.el.insertAdjacentHTML('beforeend', svg);
     this.el.onpointerdown = (e) => this.down(e);
+  }
+  // arrows drawn over the board: this.arrows = [{from, to, c}], plus the answer move when it is revealed as a hint
+  // keyboard / screen-reader way to move: type the move (e4, Nf3, O-O or e2e4)
+  initMoveBox(el) {
+    if (!el || !el.parentNode || !el.id || el.dataset.nomv) return;
+    el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Chess board. You can also type your move in the box below the board.');
+    const f = document.createElement('form'); f.className = 'mvbox'; f.hidden = true;
+    f.innerHTML = '<label>Type a move <input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Nf3" aria-label="Type your move, for example Nf3"></label><button class="btn l" type="submit">Play</button><span class="mvs" role="status" aria-live="polite"></span>';
+    el.insertAdjacentElement('afterend', f); this.form = f;
+    f.onsubmit = (e) => {
+      e.preventDefault(); if (!this.enabled) return;
+      const inp = f.querySelector('input'), norm = (t) => String(t).replace(/[+#x=!?\s-]/g, '').replace(/0/g, 'O').toLowerCase();
+      const want = norm(inp.value); if (!want) return;
+      const hit = this.legal.filter((m) => norm(m.san) === want || m.uci === want || (m.uci.length === 5 && m.uci.slice(0, 4) === want && m.uci.endsWith('q')));
+      if (!hit.length) { f.querySelector('.mvs').textContent = `"${inp.value}" is not a legal move here.`; return; }
+      f.querySelector('.mvs').textContent = ''; inp.value = ''; this.sel = null; this.onMove(hit.find((m) => m.uci.length === 4 || m.uci.endsWith('q')) || hit[0]);
+    };
+  }
+  arrowSvg() {
+    const list = [...(this.arrows || [])];
+    if (this.hint && this.hint.length >= 4 && this.hint.slice(0, 2) !== this.hint.slice(2, 4)) list.push({ from: this.hint.slice(0, 2), to: this.hint.slice(2, 4), c: '#2e9c5b' });
+    if (!list.length) return '';
+    const files = 'abcdefgh', xy = (sq) => { const f = files.indexOf(sq[0]), r = +sq[1]; return this.orient === 'w' ? [f + 0.5, 8 - r + 0.5] : [7 - f + 0.5, r - 1 + 0.5]; };
+    return '<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true">' + list.map((a) => {
+      const [x1, y1] = xy(a.from), [x2, y2] = xy(a.to), dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, px = -uy, py = ux;
+      const ex = x2 - ux * 0.36, ey = y2 - uy * 0.36, col = a.c || '#f2a413';
+      return `<line x1="${x1 + ux * 0.22}" y1="${y1 + uy * 0.22}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="0.17" stroke-linecap="round" opacity="0.85"/><polygon points="${x2 - ux * 0.08},${y2 - uy * 0.08} ${ex + px * 0.22},${ey + py * 0.22} ${ex - px * 0.22},${ey - py * 0.22}" fill="${col}" opacity="0.85"/>`;
+    }).join('') + '</svg>';
   }
   sqAt(x, y) { const e = document.elementFromPoint(x, y), q = e && e.closest && e.closest('.sq'); return q && this.el.contains(q) ? q : null; }
   // drag a piece with finger or mouse; a plain tap still works as tap-to-move

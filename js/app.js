@@ -9,7 +9,7 @@ import { drawEndgame, openLesson, openPractice } from './endgame.js';
 import { drawOpenings, openLineById } from './openings.js';
 import { drawToday } from './today.js';
 import { drawImprove } from './improve.js';
-import { loadConcepts, explainMistake, conceptHtml } from './concepts.js';
+import { loadConcepts, explainMistake, conceptHtml, wireFeedback } from './concepts.js';
 import { classify } from './themes.js';
 import { initTheme, initNav, maybeWelcome, play } from './ui.js';
 
@@ -56,13 +56,14 @@ function show(t) {
   if (!TABS.includes(t)) t = 'start';
   S.tab = t; S.pzCur = null; S.nav = null;
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === t));
-  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('#nav button[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   markNav(t);
+  document.querySelectorAll('#nav button[data-t]').forEach((b) => { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
   ({ start: drawStart, today: () => drawToday(ctx), games: drawGames, improve: () => drawImprove(ctx), puzzles: loadPuzzles, openings: () => drawOpenings(ctx), endgame: () => drawEndgame(ctx), progress: drawProgress, privacy: drawPrivacy })[t]();
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('#nav button').forEach((b) => { b.onclick = () => show(b.dataset.t); });
+document.querySelectorAll('#nav button[data-t]').forEach((b) => { b.onclick = () => show(b.dataset.t); });
 initTheme();
 let markNav = initNav((t) => show(t));
 
@@ -216,15 +217,29 @@ async function analyseBatch(job, work, skipBullet) {
 function drawGames() {
   const box = $('#games');
   if (S.review) { drawReview(); return; }
-  const gs = myGames().sort(sortGames);
-  if (!gs.length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Go to <b>Start</b> to connect an account or upload a PGN.</p><button class="btn" onclick="location.hash=\'start\'">Go to Start</button></div>'; return; }
-  const tot = gs.reduce((a, g) => a + g.mistakeCount, 0);
-  box.innerHTML = `<div class="card"><h2>${esc(label(S.who))} - ${gs.length} games</h2>
-    <div class="muted">${tot} mistakes found (moves that lost 3+ win %). Click a game to replay it with the mistakes marked.</div>
-    <div class="scroll"><table class="gl"><tr><th>Date</th><th>Colour</th><th>Opponent</th><th>Result</th><th>Type</th><th class="num">Mistakes</th><th>Opening</th></tr>
-    ${gs.map((g) => `<tr data-id="${esc(g.id)}"><td>${esc(g.date.replace(/\./g, '-'))}</td><td>${esc(g.color)}</td><td>${esc(g.opponent)}${g.oppElo && g.oppElo !== '?' ? ' (' + esc(g.oppElo) + ')' : ''}</td>
-    <td><span class="res ${g.result}">${esc(g.result)}</span></td><td>${esc(g.speed)}</td><td class="num"><b>${g.mistakeCount}</b></td><td>${esc(g.opening || '')}</td></tr>`).join('')}</table></div></div>`;
-  box.querySelectorAll('tr[data-id]').forEach((tr) => { tr.onclick = () => openReview(tr.dataset.id); });
+  const all = myGames().sort(sortGames);
+  if (!all.length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Go to <b>Start</b> to connect an account or upload a PGN.</p><button class="btn" onclick="location.hash=\'start\'">Go to Start</button></div>'; return; }
+  const F = S.gf || (S.gf = { res: '', col: '', q: '', sort: 'date', dir: -1 });
+  let gs = all.filter((g) => (!F.res || g.result === F.res) && (!F.col || g.color === F.col) && (!F.q || (g.opponent || '').toLowerCase().includes(F.q.toLowerCase())));
+  const big = (g) => (g.mistakes || []).reduce((a, m) => (!a || m.loss > a.loss ? m : a), null);
+  const cmp = { date: (a, b) => 0, mistakes: (a, b) => a.mistakeCount - b.mistakeCount, big: (a, b) => ((big(a) || {}).loss || 0) - ((big(b) || {}).loss || 0), result: (a, b) => String(a.result).localeCompare(b.result) }[F.sort];
+  if (F.sort !== 'date') gs = [...gs].sort((a, b) => F.dir * cmp(a, b)); else if (F.dir === 1) gs = [...gs].reverse();
+  const W = all.filter((g) => g.result === 'W').length, L = all.filter((g) => g.result === 'L').length, D = all.filter((g) => g.result === 'D').length;
+  const tot = all.reduce((a, g) => a + g.mistakeCount, 0), worst = all.reduce((a, g) => (!a || g.mistakeCount > a.mistakeCount ? g : a), null);
+  const arrow = (k) => (F.sort === k ? (F.dir === 1 ? ' \u25B2' : ' \u25BC') : '');
+  const th = (k, label, cls = '') => `<th class="${cls} sortable" data-s="${k}" tabindex="0" role="button" aria-label="Sort by ${label}">${label}${arrow(k)}</th>`;
+  const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-f="${key}" data-v="${v}" class="${F[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  box.innerHTML = `<div class="card"><h2>${esc(label(S.who))} - ${all.length} games</h2>
+    <div class="chips" style="margin:6px 0"><span class="chip w">${W} won</span><span class="chip l">${L} lost</span><span class="chip">${D} drawn</span><span class="chip">${(tot / all.length).toFixed(1)} mistakes per game</span>${worst ? `<span class="chip">most mistakes: ${esc(worst.date.replace(/\./g, '-'))} (${worst.mistakeCount})</span>` : ''}</div>
+    <div class="row" style="margin:10px 0">${seg('res', [['', 'All'], ['W', 'Won'], ['L', 'Lost'], ['D', 'Drawn']])}${seg('col', [['', 'Both colours'], ['White', 'White'], ['Black', 'Black']])}<input id="gfq" type="search" placeholder="Search opponent" value="${esc(F.q)}" aria-label="Search opponent" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"></div>
+    <div class="muted">${tot} mistakes found (moves that lost 3+ win %). Click a game to replay it with the mistakes marked. Click a column title to sort.</div>
+    <div class="scroll"><table class="gl"><tr>${th('date', 'Date')}<th>Colour</th><th>Opponent</th>${th('result', 'Result')}<th>Type</th>${th('mistakes', 'Mistakes', 'num')}${th('big', 'Biggest mistake')}<th>Opening</th></tr>
+    ${gs.map((g) => { const b = big(g); return `<tr data-id="${esc(g.id)}" tabindex="0"><td>${esc(g.date.replace(/\./g, '-'))}</td><td>${esc(g.color)}</td><td>${esc(g.opponent)}${g.oppElo && g.oppElo !== '?' ? ' (' + esc(g.oppElo) + ')' : ''}</td>
+    <td><span class="res ${g.result}">${esc(g.result)}</span></td><td>${esc(g.speed)}</td><td class="num"><b>${g.mistakeCount}</b></td><td>${b ? `move ${b.moveNo}: ${esc(b.played)} <span class="muted">(-${Math.round(b.loss)}%)</span>` : '<span class="muted">none</span>'}</td><td>${esc(g.opening || '')}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">No games match these filters.</td></tr>'}</table></div></div>`;
+  box.querySelectorAll('tr[data-id]').forEach((tr) => { tr.onclick = () => openReview(tr.dataset.id); tr.onkeydown = (e) => { if (e.key === 'Enter') openReview(tr.dataset.id); }; });
+  box.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { F[b.dataset.f] = b.dataset.v; drawGames(); }; });
+  box.querySelectorAll('th[data-s]').forEach((h) => { const go = () => { if (F.sort === h.dataset.s) F.dir = -F.dir; else { F.sort = h.dataset.s; F.dir = -1; } drawGames(); }; h.onclick = go; h.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
+  const q = $('#gfq'); if (q) q.oninput = () => { F.q = q.value; const pos = q.selectionStart; drawGames(); const n = $('#gfq'); n.focus(); n.setSelectionRange(pos, pos); };
 }
 async function openReview(id) {
   const g = await store.getGame(id); if (!g) return;
@@ -245,7 +260,7 @@ function drawReview() {
     <button class="btn l" id="rvDel" style="margin-left:auto">Delete this game</button></div>
     <div class="trainer"><div><div class="board" id="rvBoard"></div>
       <div class="row" style="margin-top:8px;justify-content:center"><button class="btn g" data-go="start">&#9198;</button><button class="btn g" data-go="-1">&larr;</button><button class="btn g" data-go="1">&rarr;</button><button class="btn g" data-go="end">&#9197;</button></div></div>
-    <div class="panel"><div class="msg" id="rvMsg"></div><svg class="graph" id="rvGraph" viewBox="0 0 400 90" preserveAspectRatio="none" role="img" aria-label="Advantage graph"></svg>
+    <div class="panel"><div class="msg" role="status" aria-live="polite" id="rvMsg"></div><svg class="graph" id="rvGraph" viewBox="0 0 400 90" preserveAspectRatio="none" role="img" aria-label="Advantage graph"></svg>
       <div class="muted">Your winning chances through the game. Red dots are mistakes. Click the graph to jump.</div>
       <div class="sub">Moves</div><div class="mvlist" id="rvMoves">${moves}</div>
       <div class="hintbar"><span class="kbd">&larr;</span><span class="kbd">&rarr;</span> step &nbsp;<span class="kbd">Home</span><span class="kbd">End</span> start / end</div></div></div>
@@ -270,13 +285,16 @@ function rvGo(p) {
   const R = S.review; if (!R) return;
   R.ply = Math.max(0, Math.min(R.fens.length - 1, p));
   const g = R.g, fen = R.fens[R.ply], last = R.ply ? R.ucis[R.ply - 1] : null;
-  R.board.set(fen, g.color === 'White' ? 'w' : 'b', [], last, false);
+  const nm0 = g.mistakes.find((x) => x.ply === R.ply), arr = nm0 && nm0.bestUci && nm0.playedUci ? [{ from: nm0.playedUci.slice(0, 2), to: nm0.playedUci.slice(2, 4), c: '#d9534f' }, { from: nm0.bestUci.slice(0, 2), to: nm0.bestUci.slice(2, 4), c: '#2e9c5b' }] : [];
+  R.board.set(fen, g.color === 'White' ? 'w' : 'b', [], last, false, arr);
   document.querySelectorAll('#rvMoves button').forEach((b) => b.classList.toggle('cur', +b.dataset.p === R.ply));
   const cur = $('#rvMoves button.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
-  const m = g.mistakes.find((x) => x.ply === R.ply - 1);
+  const m = g.mistakes.find((x) => x.ply === R.ply - 1), nm = g.mistakes.find((x) => x.ply === R.ply);
   const msg = $('#rvMsg');
   if (m) { msg.className = 'msg bad'; msg.textContent = `${m.played} lost ${m.loss} win %. Better was ${m.best || '?'}`; }
-  else { msg.className = 'msg'; msg.textContent = R.ply ? `After move ${Math.ceil(R.ply / 2)}${R.ply % 2 ? '' : '...'} ${g.sans[R.ply - 1]}` : 'Start position'; }
+  else if (nm && nm.bestUci && nm.playedUci) {
+    msg.className = 'msg'; msg.textContent = `Next you played ${nm.played} (lost ${nm.loss} win %). Green arrow: better was ${nm.best || '?'}. Red arrow: your move.`;
+  } else { msg.className = 'msg'; msg.textContent = R.ply ? `After move ${Math.ceil(R.ply / 2)}${R.ply % 2 ? '' : '...'} ${g.sans[R.ply - 1]}` : 'Start position'; }
   const n = Math.max(1, (g.evals || []).length - 1), cl = $('#rvCur');
   if (cl) { cl.setAttribute('x1', R.ply / n * 400); cl.setAttribute('x2', R.ply / n * 400); }
 }
@@ -322,11 +340,12 @@ function showPuzzle(i) {
     <span class="tag">${i + 1} of ${P.q.length}</span><span class="tag ok" id="pzSolved"></span><div class="bar"><i id="pzBar"></i></div>
     <div class="seg"><button id="mDue" class="${P.mode === 'due' ? 'on' : ''}">Unsolved first</button><button id="mNew" class="${P.mode === 'new' ? 'on' : ''}">Newest first</button></div>${themeSel(P)}</div>
     <div class="trainer"><div class="board" id="pzBoard"></div><div class="panel">
-    <div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" id="pzMsg"></div>
+    <div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" role="status" aria-live="polite" id="pzMsg"></div>
     <div class="muted">In the game you played <b>${esc(p.played)}</b> (lost ${p.loss} win %). Find the better move. <span class="tag">${esc((S.con && S.con[p.codes[0]] && S.con[p.codes[0]].name) || CODE_NAMES[p.theme] || p.theme)}</span></div>${p.quiet ? '<div class="muted">A quiet position: a few moves are close. Only the engine\'s first choice counts here, so use Show answer if you think another move is as good.</div>' : ''}
     <div id="pzLine"></div>
     <div class="row" style="margin-top:12px"><button class="btn g" id="pzPrev">&larr; Previous</button><button class="btn" id="pzNext">Next puzzle &rarr;</button><button class="btn l" id="pzHint">Hint</button><button class="btn l" id="pzAns">Show answer</button>${p.url ? `<a target="_blank" rel="noopener" href="${esc(p.url)}">open the game</a>` : ''}</div>
-    <div class="hintbar"><span class="kbd">&larr;</span> previous &nbsp;<span class="kbd">&rarr;</span> next &nbsp;<span class="kbd">H</span> hint &nbsp;<span class="kbd">A</span> answer</div></div></div>${conceptHtml(S.con || {}, p)}</div>`;
+    <div class="hintbar"><span class="kbd">&larr;</span> previous &nbsp;<span class="kbd">&rarr;</span> next &nbsp;<span class="kbd">H</span> hint &nbsp;<span class="kbd">A</span> answer</div>${conceptHtml(S.con || {}, p)}</div></div></div>`;
+  wireFeedback($('#puzzles'));
   const ts = $('#pzTheme'); if (ts) ts.onchange = () => { S.pzTheme = ts.value; loadPuzzles(); };
   document.querySelectorAll('#puzzles [data-imp]').forEach((b) => { b.onclick = () => ctx.openImprove(b.dataset.imp); });
   const what = () => { const w = $('#pzWhat'); if (w && tok === P.tok) w.innerHTML = explainMistake(p).map((t) => `<p>${esc(t)}</p>`).join(''); };
@@ -485,3 +504,8 @@ window.__app = { S, reload, show, store, ctx };   // handy for tests
 await reload();
 show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.games.length ? 'today' : 'start'));
 maybeWelcome({ hasGames: S.games.length > 0, onStart: () => { show('start'); const i = document.querySelector('#start input'); if (i) i.focus(); } });
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+}

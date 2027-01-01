@@ -12,7 +12,7 @@ const audio = () => {
   return actx;
 };
 export const soundOn = () => ls.get('cc_sound', 'on') !== 'off';
-export function setSound(on) { ls.set('cc_sound', on ? 'on' : 'off'); const b = document.getElementById('btnSound'); if (b) { b.textContent = on ? '\u{1F50A}' : '\u{1F507}'; b.title = on ? 'Sound on (click to mute)' : 'Sound off (click to turn on)'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); } }
+export function setSound(on) { ls.set('cc_sound', on ? 'on' : 'off'); const b = document.getElementById('btnSound'); if (b) { b.innerHTML = on ? svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>') : svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>'); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click to turn on)'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); } }
 const tone = (a, type, f0, f1, vol, dur, at = 0) => {
   const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -37,10 +37,14 @@ export function play(kind) {
 }
 
 // ---- theme: auto / light / dark ----
-const MODES = ['auto', 'light', 'dark'], ICON = { auto: '\u25D0', light: '\u2600', dark: '\u263E' }, LABEL = { auto: 'Theme: automatic', light: 'Theme: light', dark: 'Theme: dark' };
+const svg = (d) => `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MODES = ['auto', 'light', 'dark'], ICON = {
+  auto: svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
+  light: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  dark: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>') }, LABEL = { auto: 'Theme: automatic', light: 'Theme: light', dark: 'Theme: dark' };
 function applyTheme(m) {
   if (m === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = m;
-  const b = document.getElementById('btnTheme'); if (b) { b.textContent = ICON[m]; b.title = LABEL[m] + ' (click to change)'; }
+  const b = document.getElementById('btnTheme'); if (b) { b.innerHTML = ICON[m]; b.title = LABEL[m] + ' (click to change)'; b.setAttribute('aria-label', LABEL[m]); }
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = '#14221a';
 }
 export function initTheme() {
@@ -51,26 +55,35 @@ export function initTheme() {
   window.addEventListener('pointerdown', () => { if (soundOn()) audio(); }, { once: true });
 }
 
-// ---- phone bottom navigation ----
+// ---- navigation: top bar on desktop (with two drop-down menus), bottom bar on phones ----
 const PRACTICE = [['improve', '\u2691', 'Areas to improve', 'Your mistake types, with ideas'], ['puzzles', '\u2726', 'Puzzles', 'From your own mistakes'], ['openings', '\u2654', 'Openings', 'Your repertoire'], ['endgame', '\u265A', 'Endgames', 'Course and themes']];
-const MORE = [['start', '\u2302', 'Start', 'Connect games or upload PGN'], ['privacy', '\u2699', 'Privacy & data', 'Backup, restore, delete']];
+const MORE = [['start', '\u2302', 'Start', 'Connect games or upload a PGN'], ['privacy', '\u2699', 'Privacy & data', 'Backup, restore, delete']];
 export function initNav(show) {
-  const bn = document.getElementById('bnav'), sh = document.getElementById('sheet'), bg = document.getElementById('sheetBg');
-  if (!bn) return () => {};
+  const bn = document.getElementById('bnav'), sh = document.getElementById('sheet'), bg = document.getElementById('sheetBg'), top = document.getElementById('nav');
+  if (!bn || !sh) return () => {};
   bn.innerHTML = '<button data-t="today"><span class="i">\u2600</span>Today</button><button data-s="practice"><span class="i">\u2726</span>Practice</button><button data-t="games"><span class="i">\u265F</span>Games</button><button data-t="progress"><span class="i">\u2197</span>Progress</button><button data-s="more"><span class="i">\u22EF</span>More</button>';
-  const close = () => { sh.classList.remove('open'); bg.classList.remove('open'); };
-  const open = (which) => {
-    const items = which === 'practice' ? PRACTICE : MORE;
+  let openFor = null;
+  const close = () => { sh.classList.remove('open'); bg.classList.remove('open'); sh.style.left = sh.style.top = sh.style.right = sh.style.bottom = ''; openFor = null; document.querySelectorAll('#nav [data-m]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
+  const open = (which, anchor) => {
+    const wide = window.matchMedia('(min-width: 761px)').matches;
+    const items = which === 'practice' ? (wide ? PRACTICE.filter((x) => x[0] !== 'improve') : PRACTICE) : MORE;
     sh.innerHTML = items.map(([t, ic, name, sub]) => `<button data-go="${t}"><span class="i">${ic}</span><span><b>${name}</b><small>${sub}</small></span></button>`).join('');
     sh.querySelectorAll('button').forEach((b) => { b.onclick = () => { close(); show(b.dataset.go); }; });
-    sh.classList.add('open'); bg.classList.add('open');
+    if (wide && anchor) { const r = anchor.getBoundingClientRect(); sh.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 300)) + 'px'; sh.style.top = (r.bottom + 6) + 'px'; }
+    sh.classList.add('open'); bg.classList.add('open'); openFor = which;
+    if (anchor) anchor.setAttribute('aria-expanded', 'true');
+    const f = sh.querySelector('button'); if (f) f.focus();
   };
+  const toggle = (which, anchor) => { if (openFor === which) close(); else { close(); open(which, anchor); } };
   bg.onclick = close;
-  bn.querySelectorAll('button').forEach((b) => { b.onclick = () => { if (b.dataset.t) { close(); show(b.dataset.t); } else if (sh.classList.contains('open')) close(); else open(b.dataset.s); }; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openFor) close(); });
+  bn.querySelectorAll('button').forEach((b) => { b.onclick = () => { if (b.dataset.t) { close(); show(b.dataset.t); } else toggle(b.dataset.s, b); }; });
+  if (top) top.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => toggle(b.dataset.m, b); });
   return (tab) => {
     close();
     const grp = ['improve', 'puzzles', 'openings', 'endgame'].includes(tab) ? 'practice' : ['start', 'privacy'].includes(tab) ? 'more' : null;
     bn.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab || (!!grp && b.dataset.s === grp)));
+    if (top) top.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === grp && grp !== 'practice' || (b.dataset.m === 'practice' && ['puzzles', 'openings', 'endgame'].includes(tab))));
   };
 }
 

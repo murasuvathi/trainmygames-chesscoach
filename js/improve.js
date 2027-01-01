@@ -10,6 +10,16 @@ const ORDER = ['TR', 'XT', 'FK', 'AF', 'PS', 'DA', 'BR', 'MM', 'AM', 'MC', 'OM',
 const pzOf = (con, code) => (con[code].practice ? con[con[code].practice].puzzles : con[code].puzzles) || [];
 const pzCode = (con, code) => con[code].practice || code;
 
+const ICON = { TR: '\u21C4', XT: '\u2696', FK: '\u265E', AF: '\u265E', PS: '\u2572', DA: '\u2736', BR: '\u25A4', MM: '\u265A', AM: '\u265A', MC: '\u2605', OM: '?', HP: '\u25CC', KS: '\u2654', SC: '\u2740', NC: '\u2713', EG: '\u2659', TM: '\u23F1', LT: '\u231B', QE: '\u265B', OP: '\u2691', IN: '\u2248', PW: '\u2659', PL: '\u25C8' };
+function trend(a, games) {
+  const ids = (from, to) => new Set(games.slice(from, to).map((g) => g.id)), rc = ids(0, 10), pv = ids(10, 20);
+  if (games.length < 14) return '';
+  const r = a.list.filter((x) => rc.has(x.g.id)).length / rc.size, p = a.list.filter((x) => pv.has(x.g.id)).length / pv.size;
+  if (!p && !r) return '';
+  if (p && r <= p * 0.75) return '<span class="tr good">\u25BC less often lately</span>';
+  if (!p || r >= p * 1.25) return '<span class="tr bad">\u25B2 more often lately</span>';
+  return '<span class="tr">\u2248 steady</span>';
+}
 function areasOf(games, con) {
   const a = {};
   games.forEach((g) => (g.mistakes || []).forEach((m) => {
@@ -40,10 +50,12 @@ export async function drawImprove(ctx) {
   const maxLoss = Math.max(1, ...areas.map((a) => a.loss));
   const row = (a, i, big) => {
     const k = con[a.code], pz = pzOf(con, a.code), cp = pz.length, done = pz.filter((_, j) => ever(prog(`cp:${pzCode(con, a.code)}:${j}`))).length;
-    return `<button class="area ${big ? 'big' : ''}" data-a="${a.code}" type="button"><span class="rank">${i + 1}</span>
-      <span class="abody"><b>${esc(k.name)}</b><span class="muted">${esc(k.tag)}</span>
+    const ex = a.list.slice().sort((x, y) => y.m.loss - x.m.loss)[0], exTxt = ex ? `Example: move ${ex.m.moveNo}, you played ${ex.m.played} (lost ${Math.round(ex.m.loss)}%).${ex.note ? ' ' + ex.note : ''}` : '';
+    return `<button class="area ${big ? 'big' : ''}" data-a="${a.code}" type="button"><span class="aic" aria-hidden="true">${ICON[a.code] || '\u2605'}</span>
+      <span class="abody"><b>${esc(k.name)} ${trend(a, games)}${cp && done === cp ? '<span class="tr good">\u2713 practised</span>' : ''}</b><span class="muted">${esc(k.tag)}</span>
       <span class="track"><span class="fill" style="width:${Math.round(100 * a.loss / maxLoss)}%"></span></span>
-      <span class="meta">${a.n} mistake${a.n === 1 ? '' : 's'} in ${a.games.size} game${a.games.size === 1 ? '' : 's'} &middot; ${Math.round(a.loss)} win % lost${cp ? ` &middot; practice ${done}/${cp}` : ''}</span></span><span class="go">&rsaquo;</span></button>`;
+      <span class="meta">#${i + 1} &middot; ${a.n} mistake${a.n === 1 ? '' : 's'} in ${a.games.size} game${a.games.size === 1 ? '' : 's'} &middot; ${Math.round(a.loss)} win % lost${cp ? ` &middot; practice ${done}/${cp}` : ''}</span>
+      ${big && exTxt ? `<span class="exm">${esc(exTxt)}</span>` : ''}</span><span class="go">&rsaquo;</span></button>`;
   };
   const top = areas.slice(0, 3), rest = areas.slice(3);
   const none = ORDER.filter((c) => con[c] && !areas.some((a) => a.code === c));
@@ -67,6 +79,7 @@ function detail(ctx, box, con, areas, code) {
   const recent = (a ? a.list : []).slice().sort((x, y) => y.m.loss - x.m.loss).slice(0, 4);
   box.innerHTML = `<div class="card"><button class="btn g" id="impBack" type="button">&larr; All areas</button>
     <h2 style="margin:10px 0 2px">${esc(k.name)}</h2><div class="muted">${esc(k.tag)}</div>
+    ${a ? sparkHtml(ctx, a) : ''}
     ${a ? `<div class="row" style="margin-top:8px"><span class="tag">${a.n} mistake${a.n === 1 ? '' : 's'}</span><span class="tag">${Math.round(a.loss)} win % lost</span><span class="tag">${a.games.size} game${a.games.size === 1 ? '' : 's'}</span></div>` : '<p class="muted" style="margin-top:8px">No mistakes of this type in these games.</p>'}
     <h3>What it is</h3><p>${esc(k.what)}</p><h3>Why it happens</h3><p>${esc(k.why)}</p>
     ${k.principles ? `<h3>Exchange principles</h3><ul class="habit">${k.principles.map((x) => `<li><b>${esc(x.title)}.</b> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
@@ -90,7 +103,7 @@ function conceptPuzzle(ctx, code, pzs, i, shown) {
   const done = pzs.filter((_, j) => ever(S.puzzleProg.get(`cp:${code}:${j}`))).length;
   const card = $('#cpCard');
   card.innerHTML = `<div class="row" style="margin-bottom:10px"><b>Practice positions</b><span class="tag">${i + 1} of ${pzs.length}</span><span class="tag ok">${done} / ${pzs.length} solved</span></div>
-    <div class="trainer"><div class="board" id="cpBoard"></div><div class="panel"><div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" id="cpMsg"></div>
+    <div class="trainer"><div class="board" id="cpBoard"></div><div class="panel"><div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" role="status" aria-live="polite" id="cpMsg"></div>
     <div id="cpWhy"></div><div class="row" style="margin-top:12px"><button class="btn g" id="cpPrev" type="button">&larr; Previous</button><button class="btn" id="cpNext" type="button">Next &rarr;</button><button class="btn l" id="cpHint" type="button">Hint</button><button class="btn l" id="cpAns" type="button">Show answer</button></div></div></div>`;
   const go = (d) => { conceptPuzzle(ctx, code, pzs, (i + d + pzs.length) % pzs.length, shown); };
   $('#cpPrev').onclick = () => go(-1); $('#cpNext').onclick = () => go(1);
@@ -102,4 +115,13 @@ function conceptPuzzle(ctx, code, pzs, i, shown) {
   $('#cpHint').onclick = () => { if (over) return; board.hint = p.uci.slice(0, 2) + p.uci.slice(0, 2); board.render(); };
   $('#cpAns').onclick = async () => { if (over) return; over = true; d.stop(); board.set(p.fen, side, [], null, false); board.hint = p.uci; board.render(); msg('The best move was ' + p.answer, 'bad'); await finish(false); };
   d.start();
+}
+
+// how often this mistake type showed up in each of your last 12 games (oldest on the left)
+function sparkHtml(ctx, a) {
+  const gs = ctx.myGames().sort(ctx.sortGames).slice(0, 12).reverse();
+  if (gs.length < 3) return '';
+  const cnt = gs.map((g) => a.list.filter((x) => x.g.id === g.id).length), max = Math.max(1, ...cnt), W = 240, H = 44, bw = W / gs.length;
+  const bars = cnt.map((n, i) => `<rect x="${i * bw + 2}" y="${H - Math.max(2, Math.round(n / max * (H - 6)))}" width="${bw - 4}" height="${Math.max(2, Math.round(n / max * (H - 6)))}" rx="2" fill="${n ? 'var(--acc)' : 'var(--line)'}"><title>${esc(gs[i].date || '')}: ${n}</title></rect>`).join('');
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Mistakes of this type in your last ${gs.length} games">${bars}</svg><div class="muted" style="font-size:12px">Each bar is one game (oldest to newest): how many mistakes of this type.</div></div>`;
 }

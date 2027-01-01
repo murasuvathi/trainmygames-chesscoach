@@ -121,7 +121,7 @@ function lesson(ctx, days, n, li = null) {
   const stop = () => { playing = false; if (canSpeak) syn.cancel(); const b = $('#egPlay'); if (b) b.innerHTML = '&#9654; Read aloud'; };
   const show = () => {
     const sl = slides[i];
-    board.set(sl.fen, 'w', [], sl.last || null, false);
+    board.set(sl.fen, 'w', [], sl.last || null, false, sl.last && sl.last.length >= 4 ? [{ from: sl.last.slice(0, 2), to: sl.last.slice(2, 4), c: '#2e9c5b' }] : []);
     $('#egT').textContent = sl.t; $('#egX').textContent = sl.x; $('#egN').textContent = `${i + 1} / ${slides.length}`;
     $('#egEnd').innerHTML = sl.final ? `<div class="row" style="margin-top:10px"><button class="btn" id="egPr">Practise Day ${day.day} positions</button></div>` : '';
     const pb = $('#egPr'); if (pb) { pb.onclick = () => { stop(); practice(ctx, days, day.day, 0); }; ctx.record(`egl:${day.day}`, true, 'endgame'); }
@@ -158,7 +158,7 @@ function practice(ctx, days, n, i) {
   S.nav = null;
   const next = i + 1 < d.practice.length ? i + 1 : null;
   box.innerHTML = `<div class="card"><div class="row"><button class="btn g" id="egBack">&larr; Course</button><b>Day ${n} - position ${i + 1} of ${d.practice.length}</b></div>
-    <p>${esc(p.q)}</p><div class="trainer"><div class="board" id="egBoard"></div><div class="panel"><div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" id="egMsg"></div>
+    <p>${esc(p.q)}</p><div class="trainer"><div class="board" id="egBoard"></div><div class="panel"><div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" role="status" aria-live="polite" id="egMsg"></div>
     <div class="moves" id="egMoves"></div><div id="egAns"></div><div class="row" id="egBtns"></div></div></div></div>`;
   $('#egBack').onclick = () => { drill && drill.stop(); drawEndgame(ctx); };
   const msg = (t, c) => { const m = $('#egMsg'); if (m) { m.textContent = t; m.className = 'msg ' + (c || ''); } };
