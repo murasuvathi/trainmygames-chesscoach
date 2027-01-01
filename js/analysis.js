@@ -270,7 +270,7 @@ export function puzzlesOf(game) {
     if (m.loss < PUZZLE_MIN || !m.best) return;
     if (m.gap < 8 && !/[x+#]/.test(m.best)) return;
     out.push({ id: game.id + '#' + m.ply, gameId: game.id, url: game.url, fen: m.fen, answer: m.best, answerUci: m.bestUci, line: m.bestLine, played: m.played,
-      loss: m.loss, codes: m.codes, theme: m.codes[0] || 'OT', date: game.date, player: game.player });
+      loss: m.loss, wp: m.wpBefore, codes: m.codes, theme: m.codes[0] || 'OT', date: game.date, player: game.player });
   });
   return out;
 }

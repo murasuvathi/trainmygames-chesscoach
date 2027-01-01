@@ -4,7 +4,11 @@
   "tag": "Look at forcing moves first",
   "what": "A check, a capture or a recapture was available and it was the best move, but another move was played. Forcing moves change the position the most, so they are the first thing to look at.",
   "why": "Most players see the plan they had in mind and stop looking. After the opponent moves, the position has changed, but the old plan still feels right.",
-  "habit": ["Say it out loud in your head: checks, captures, threats - for me, then for my opponent.", "If the opponent just took a piece, ask first: can I take it back, and is it safe?", "Only after the forcing moves are ruled out, play your quiet plan."],
+  "habit": [
+   "Say it out loud in your head: checks, captures, threats - for me, then for my opponent.",
+   "If the opponent just took a piece, ask first: can I take it back, and is it safe?",
+   "Only after the forcing moves are ruled out, play your quiet plan."
+  ],
   "study": "Practise with the puzzles below. In each one the best move is a check, a capture or a recapture."
  },
  "OM": {
@@ -12,7 +16,11 @@
   "tag": "Ask: what does that move want?",
   "what": "The opponent's last move created a threat (an attack on a piece, a fork, a mate idea) and the reply did not deal with it.",
   "why": "It is natural to think about your own plan. The threat is invisible until you ask the question, so it helps to make the question a habit after every opponent move.",
-  "habit": ["After every opponent move ask: what does this move attack? what does it open? what does it threaten next?", "Try the 'pass' test: if I passed, what would they do? That is their threat.", "Answer the threat first (move away, defend, block, capture the attacker, or counter with a bigger threat)."],
+  "habit": [
+   "After every opponent move ask: what does this move attack? what does it open? what does it threaten next?",
+   "Try the 'pass' test: if I passed, what would they do? That is their threat.",
+   "Answer the threat first (move away, defend, block, capture the attacker, or counter with a bigger threat)."
+  ],
   "study": "Each puzzle below has a threat from the opponent. Find the move that deals with it."
  },
  "HP": {
@@ -20,7 +28,11 @@
   "tag": "Loose pieces drop off",
   "what": "A piece was left with no defender (hanging), or had nowhere safe to go (trapped), and the opponent could win it.",
   "why": "Attention goes to the square you are moving to. The piece you left behind, or the one your move stopped defending, is forgotten.",
-  "habit": ["Before you press the button, check the piece you are moving: what did it defend? what will it no longer defend?", "Count the defenders of every piece you own from time to time: a piece with zero defenders is a target.", "When you see an undefended enemy piece, take it (after a quick safety check)."],
+  "habit": [
+   "Before you press the button, check the piece you are moving: what did it defend? what will it no longer defend?",
+   "Count the defenders of every piece you own from time to time: a piece with zero defenders is a target.",
+   "When you see an undefended enemy piece, take it (after a quick safety check)."
+  ],
   "study": "In these puzzles a piece is undefended. Find the free material."
  },
  "KS": {
@@ -28,7 +40,11 @@
   "tag": "Protect yours, attack theirs",
   "what": "The king was exposed to an attack (or a chance to attack the opponent's king was missed), and it cost material or the game.",
   "why": "Pawn moves near your king, an open file or diagonal, or a missing defender can turn a quiet position into a mating attack in two or three moves.",
-  "habit": ["Castle early, and keep the pawns in front of the king where they are.", "Count attackers and defenders around the king before you start a plan elsewhere.", "When the enemy king is open, look for checks first - a mate in 2 or 3 is often hiding there."],
+  "habit": [
+   "Castle early, and keep the pawns in front of the king where they are.",
+   "Count attackers and defenders around the king before you start a plan elsewhere.",
+   "When the enemy king is open, look for checks first - a mate in 2 or 3 is often hiding there."
+  ],
   "study": "Find the mating attack in each puzzle. The first move is the key."
  },
  "SC": {
@@ -36,7 +52,11 @@
   "tag": "Give a little to get a lot",
   "what": "A piece could be given up to win far more (a mate, a bigger piece, or a winning attack), but a safe-looking move was played.",
   "why": "Giving up material feels wrong, so sacrifices are not even looked at. The way to find them is to calculate the forcing line to the end.",
-  "habit": ["When the enemy king is exposed or pieces are loose, ask: is there a check or capture that forces the reply?", "Calculate the forcing line to the very end before you decide - what do I get at the end?", "If the line wins more than you give, play it. If you cannot see the end, do not."],
+  "habit": [
+   "When the enemy king is exposed or pieces are loose, ask: is there a check or capture that forces the reply?",
+   "Calculate the forcing line to the very end before you decide - what do I get at the end?",
+   "If the line wins more than you give, play it. If you cannot see the end, do not."
+  ],
   "study": "In each puzzle, the best move gives up material. Work out what it wins."
  },
  "NC": {
@@ -44,7 +64,11 @@
   "tag": "When ahead, trade and simplify",
   "what": "The position was already winning, but it was not turned into a win. The advantage slipped away.",
   "why": "When ahead, it is tempting to relax, retreat or start a risky attack. The opponent then gets counterplay.",
-  "habit": ["When ahead, trade pieces (not pawns) and keep your king safe.", "Look for forcing moves that keep control: checks, captures, and moves that win more material.", "Before every move ask: does this give the opponent counterplay? If yes, find another one."],
+  "habit": [
+   "When ahead, trade pieces (not pawns) and keep your king safe.",
+   "Look for forcing moves that keep control: checks, captures, and moves that win more material.",
+   "Before every move ask: does this give the opponent counterplay? If yes, find another one."
+  ],
   "study": "You are already winning in each puzzle. Find the clear way to make it count."
  },
  "EG": {
@@ -52,7 +76,11 @@
   "tag": "King first, count the pawns",
   "what": "In a position with few pieces, a winning or drawing chance was missed.",
   "why": "Endgames are about exact moves. Small things (the opposition, the king's route, the race to queen) decide the result.",
-  "habit": ["Activate the king: in the endgame it is a strong piece.", "Use the opposition and key squares in king and pawn endings.", "Before pushing a pawn, count the race: who queens first, and with check?"],
+  "habit": [
+   "Activate the king: in the endgame it is a strong piece.",
+   "Use the opposition and key squares in king and pawn endings.",
+   "Before pushing a pawn, count the race: who queens first, and with check?"
+  ],
   "study": "Go to the Endgames tab: the Daily course and the themes cover these ideas step by step.",
   "link": "endgame"
  },
@@ -61,7 +89,11 @@
   "tag": "Spend the clock where it matters",
   "what": "A key move was played fast, or the clock ran low, and a mistake followed.",
   "why": "Too much time on easy moves early leaves little for the hard moments. Under pressure, the blunder check is the first thing skipped.",
-  "habit": ["Budget your clock: at move 20 you should have at least half your time left.", "Play routine moves (recaptures, obvious development) fast.", "Even in a hurry, take 10 seconds for checks, captures and threats on critical moves."],
+  "habit": [
+   "Budget your clock: at move 20 you should have at least half your time left.",
+   "Play routine moves (recaptures, obvious development) fast.",
+   "Even in a hurry, take 10 seconds for checks, captures and threats on critical moves."
+  ],
   "study": "This one is a habit, not a position. Try it in your next game and watch the time graph in the review."
  },
  "LT": {
@@ -69,7 +101,11 @@
   "tag": "Save your time for hard moments",
   "what": "A lot of time was spent on a move that was not difficult.",
   "why": "Not knowing whether a move is easy or hard. Uncertainty feels like a need to think longer.",
-  "habit": ["Decide quickly whether the position is critical (tactics, exchanges) or quiet.", "In quiet positions play sensible moves (develop, castle, connect rooks) in under 30 seconds.", "Use the saved minutes when the position turns sharp."],
+  "habit": [
+   "Decide quickly whether the position is critical (tactics, exchanges) or quiet.",
+   "In quiet positions play sensible moves (develop, castle, connect rooks) in under 30 seconds.",
+   "Use the saved minutes when the position turns sharp."
+  ],
   "study": "This one is a habit, not a position. Aim to have more than half the time left at move 20.",
   "noPuzzles": true
  },
@@ -78,7 +114,11 @@
   "tag": "Develop the knights and bishops first",
   "what": "The queen was moved early (in the first 8 moves) and lost time or was chased.",
   "why": "The queen is the strongest piece, so it seems good to use it early. But the opponent attacks it with smaller pieces and gains moves.",
-  "habit": ["Develop knights and bishops first, then castle.", "Do not move the queen twice in the opening unless it wins something.", "A queen that comes out early can be chased by a knight or a bishop. Each chase costs you a move."],
+  "habit": [
+   "Develop knights and bishops first, then castle.",
+   "Do not move the queen twice in the opening unless it wins something.",
+   "A queen that comes out early can be chased by a knight or a bishop. Each chase costs you a move."
+  ],
   "study": "This one is an opening habit. Practise your opening lines on the Openings tab.",
   "link": "openings",
   "noPuzzles": true
@@ -88,8 +128,175 @@
   "tag": "Use the three questions",
   "what": "A mistake that does not fit one of the other types.",
   "why": "Any position can hide a tactic.",
-  "habit": ["What does the opponent threaten?", "What checks, captures and threats do I have?", "Is every one of my pieces safe after my move?"],
+  "habit": [
+   "What does the opponent threaten?",
+   "What checks, captures and threats do I have?",
+   "Is every one of my pieces safe after my move?"
+  ],
   "study": "Use the three questions on every move.",
   "noPuzzles": true
+ },
+ "TR": {
+  "name": "Incorrect trade (exchange principles)",
+  "tag": "Count before you capture",
+  "what": "A capture or exchange that lost material: after all the recaptures you were left with less than the opponent, or you traded the wrong pieces.",
+  "why": "A capture feels good because you win something first. The recapture is easy to miss. The habit to build is to look at the whole exchange, not just the first capture.",
+  "habit": [
+   "Before capturing, count the attackers and defenders on that square.",
+   "Ask: after all the captures, who is ahead? If it is not me, do not start it.",
+   "Choose trades on purpose: trade when ahead, keep pieces when behind."
+  ],
+  "principles": [
+   {
+    "title": "Count before you take",
+    "text": "On the square you capture, count attackers and defenders. Values: pawn 1, knight 3, bishop 3, rook 5, queen 9. A trade is good only if you give up less than you get at the end of the whole sequence."
+   },
+   {
+    "title": "Take with the cheapest piece first",
+    "text": "If several of your pieces can capture, start with the least valuable one. The opponent then has to decide whether to give up something bigger."
+   },
+   {
+    "title": "Ahead? Trade pieces. Behind? Keep them.",
+    "text": "When you are ahead in material, every trade makes your lead bigger and leaves less counterplay. When you are behind, avoid trades and keep pieces on for tactics."
+   },
+   {
+    "title": "Trade their best pieces, keep yours",
+    "text": "Trade off the opponent's attackers and their active pieces. Keep your strong pieces (like a bishop pair in an open position) and trade away your passive ones."
+   },
+   {
+    "title": "Do not trade off your king's defenders",
+    "text": "A knight or bishop near your king is worth more to you than its points. Trade it and your king is easier to attack."
+   },
+   {
+    "title": "Rook for minor piece is the 'exchange'",
+    "text": "A rook (5) for a knight or bishop (3) loses about 2 points. It is only worth it for a clear gain: a strong attack, a passed pawn, or a fortress."
+   }
+  ],
+  "study": "The practice positions below all have a tempting capture that loses material. Find the move that is really best."
+ },
+ "XT": {
+  "name": "Missed a good trade when ahead",
+  "tag": "When ahead, simplify",
+  "what": "You were already ahead, and an even trade was available that would have made the advantage easier to use. Another move was played instead.",
+  "why": "Trades feel like giving something up. But when you are ahead, fewer pieces on the board means fewer tricks for the opponent.",
+  "habit": [
+   "When ahead, look for even trades first (piece for the same piece).",
+   "Trade the opponent's active pieces and the pieces that guard their king.",
+   "Keep it simple: no risky attacks when a safe trade keeps the lead."
+  ],
+  "principles": [
+   {
+    "title": "Count before you take",
+    "text": "On the square you capture, count attackers and defenders. Values: pawn 1, knight 3, bishop 3, rook 5, queen 9. A trade is good only if you give up less than you get at the end of the whole sequence."
+   },
+   {
+    "title": "Take with the cheapest piece first",
+    "text": "If several of your pieces can capture, start with the least valuable one. The opponent then has to decide whether to give up something bigger."
+   },
+   {
+    "title": "Ahead? Trade pieces. Behind? Keep them.",
+    "text": "When you are ahead in material, every trade makes your lead bigger and leaves less counterplay. When you are behind, avoid trades and keep pieces on for tactics."
+   },
+   {
+    "title": "Trade their best pieces, keep yours",
+    "text": "Trade off the opponent's attackers and their active pieces. Keep your strong pieces (like a bishop pair in an open position) and trade away your passive ones."
+   },
+   {
+    "title": "Do not trade off your king's defenders",
+    "text": "A knight or bishop near your king is worth more to you than its points. Trade it and your king is easier to attack."
+   },
+   {
+    "title": "Rook for minor piece is the 'exchange'",
+    "text": "A rook (5) for a knight or bishop (3) loses about 2 points. It is only worth it for a clear gain: a strong attack, a passed pawn, or a fortress."
+   }
+  ],
+  "study": "In each puzzle you are ahead. Find the trade or capture that makes the lead safe."
+ },
+ "FK": {
+  "name": "Missed fork",
+  "tag": "One piece, two targets",
+  "what": "A single piece could attack two or more things at once (for example a king and a rook, or two pieces). The opponent can only save one.",
+  "why": "Forks are easy to miss because each target on its own looks safe. The trick is to look for squares where one piece attacks two of the opponent's pieces.",
+  "habit": [
+   "Knights fork best: look at every square a knight can jump to and what it would attack.",
+   "Look for checks that also attack something (a check forces the reply).",
+   "Before the move, make sure the forking piece cannot simply be captured."
+  ],
+  "study": "Each puzzle has a fork. Find the move that attacks two things at once."
+ },
+ "AF": {
+  "name": "Allowed a fork",
+  "tag": "Check their forks before yours",
+  "what": "Your move let the opponent play a fork: one piece attacking two of yours at once.",
+  "why": "We look at what our move does, not at the squares it gives the opponent. A fork needs an empty square where an enemy piece attacks two of your pieces.",
+  "habit": [
+   "After choosing a move, ask: can any enemy piece jump to a square where it attacks two of mine?",
+   "Watch knights and pawns. They can fork even when protected.",
+   "Pieces on the same colour or the same line (like a king and a rook) are easy targets."
+  ],
+  "practice": "FK",
+  "study": "Learn the fork pattern from the other side: the puzzles show what a fork looks like."
+ },
+ "PS": {
+  "name": "Missed pin or skewer",
+  "tag": "Use the line",
+  "what": "A bishop, rook or queen could attack along a line so that the piece in front is stuck (a pin) or must move and leave the piece behind (a skewer).",
+  "why": "Pins and skewers work along a straight line, and the target is often two or three squares away. They are easy to miss.",
+  "habit": [
+   "A pin: the piece in front cannot move because something more valuable is behind it.",
+   "A skewer: attack the big piece; when it moves, take the piece behind it.",
+   "Look along every open file, rank and diagonal from your bishops, rooks and queen."
+  ],
+  "study": "Each puzzle has a pin or a skewer. Find the move that uses the line."
+ },
+ "DA": {
+  "name": "Missed discovered attack",
+  "tag": "Move one piece, unleash another",
+  "what": "Moving one piece opened a line for a bishop, rook or queen behind it, and that piece then attacked something valuable. Often the moving piece makes its own threat at the same time.",
+  "why": "We look at the piece we move, not at the piece behind it. A discovered attack (especially a discovered check) creates two threats at once.",
+  "habit": [
+   "Look for your own piece standing in front of your bishop, rook or queen, on a line to the enemy king or queen.",
+   "Moving that piece with a threat of its own is the most powerful form.",
+   "A discovered check is very strong: the opponent must answer the check, and the moved piece can take something."
+  ],
+  "study": "Each puzzle has a discovered attack. Find the piece to move."
+ },
+ "BR": {
+  "name": "Back-rank weakness",
+  "tag": "Give the king a way out",
+  "what": "A king stuck on its first or last rank behind its own pawns can be checkmated by a rook or queen. You either missed such a mate, or left your own king open to one.",
+  "why": "Castled kings have no escape squares when the pawns in front have not moved. The danger is easy to forget when the rooks and queens are busy elsewhere.",
+  "habit": [
+   "Make a luft (an escape square): move h3 or h6, g3 or g6 when it is safe.",
+   "Keep a rook or the queen guarding your back rank if the opponent has a rook or queen on an open file.",
+   "Look for the same weakness in the opponent's camp: a rook or queen check on the back rank can be mate."
+  ],
+  "practice": "MM",
+  "study": "The puzzles show mating ideas. Look for a check along the back rank."
+ },
+ "MM": {
+  "name": "Missed checkmate",
+  "tag": "Look for forced mate",
+  "what": "A forced checkmate was available, but another move was played.",
+  "why": "When the enemy king is exposed, a quiet move or a check can lead to a forced mate in two or three. It is easy to stop looking after finding a good move.",
+  "habit": [
+   "When the enemy king is exposed, list all checks first.",
+   "Look for moves that leave the king no squares, then check.",
+   "Calculate the forcing line to the end: a mate is worth more than anything else."
+  ],
+  "study": "Find the forced mate. The first move is the key."
+ },
+ "AM": {
+  "name": "Allowed checkmate in one",
+  "tag": "Check their checks",
+  "what": "After your move the opponent had a checkmate in one.",
+  "why": "Mates in one are only missed when we do not ask the question. One glance at the opponent's checks stops it.",
+  "habit": [
+   "After choosing your move, say to yourself: what checks does the opponent have now?",
+   "Count the flight squares of your king. If few, be extra careful.",
+   "Keep the pieces that defend your king, and give your king an escape square."
+  ],
+  "practice": "MM",
+  "study": "Practise mating patterns from the attacker's side so you recognise them in your own games."
  }
 }

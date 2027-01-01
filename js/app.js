@@ -10,6 +10,7 @@ import { drawOpenings, openLineById } from './openings.js';
 import { drawToday } from './today.js';
 import { drawImprove } from './improve.js';
 import { loadConcepts, explainMistake, conceptHtml } from './concepts.js';
+import { classify } from './themes.js';
 import { initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -274,6 +275,7 @@ function rvGo(p) {
 async function loadPuzzles() {
   const box = $('#puzzles');
   const full = myGames().sort(sortGames).flatMap(puzzlesOf);
+  full.forEach((x) => { const cl = classify({ fen: x.fen, played: x.played, best: x.answer, bestLine: x.line, wpBefore: x.wp, loss: x.loss }); x.notes = cl; x.codes = [...new Set([...cl.map((o) => o.code), ...(x.codes || [])])]; });
   try { S.con = await loadConcepts(); } catch (e) { S.con = S.con || {}; }
   const th = S.pzTheme && full.some((x) => (x.codes || []).includes(S.pzTheme)) ? S.pzTheme : '';
   if (!th) S.pzTheme = '';

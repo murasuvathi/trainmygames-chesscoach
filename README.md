@@ -40,3 +40,4 @@ Not included from the private trainer: the nightly scheduled review, PIN login a
 
 - **Improve** tab: your mistakes grouped by type (`data/concepts.json` holds the theory), with practice positions per type (`data/concept_puzzles.json`, checked with Stockfish).
 - **Puzzles** tab: filter by mistake type, and each puzzle has a "Why this went wrong" note that explains the idea and your exact mistake.
+- The mistake names (incorrect trade, fork, pin/skewer, discovered attack, back rank, missed/allowed mate, trades when ahead ...) are worked out in `js/themes.js` from each stored position, so games analysed earlier get them too.

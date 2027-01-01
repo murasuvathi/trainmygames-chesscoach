@@ -248,5 +248,292 @@
    "line": "27. Bxd6 Bxd6 28. Qxg4 h5 29. Qe2",
    "why": "You are already clearly ahead. Bxd6 is the clean way to keep the advantage: 27. Bxd6 Bxd6 28. Qxg4 h5 29. Qe2."
   }
+ ],
+ "BR": [
+  {
+   "fen": "r4bQ1/pp1b1Npp/1k4R1/2p5/3n1B2/2p2q2/PP3P1P/R3K3 b Q - 7 18",
+   "answer": "hxg6",
+   "uci": "h7g6",
+   "line": "18...hxg6 19. Bc7+ Kxc7 20. Qxf8 Qh1#",
+   "why": "The mate was a back-rank mate: the king had no escape square behind its pawns. The mate: 18...hxg6 19. Bc7+ Kxc7 20. Qxf8 Qh1#."
+  },
+  {
+   "fen": "1k6/1P4pp/p1p5/8/4n2P/P2r3B/5rP1/K5R1 b - - 5 35",
+   "answer": "Rxa3+",
+   "uci": "d3a3",
+   "line": "35...Rxa3+ 36. Kb1 Nc3+ 37. Kc1 Ra1#",
+   "why": "The mate was a back-rank mate: the king had no escape square behind its pawns. The mate: 35...Rxa3+ 36. Kb1 Nc3+ 37. Kc1 Ra1#."
+  },
+  {
+   "fen": "6k1/4rppp/3R4/2N5/4b3/8/5PPP/6K1 w - - 0 1",
+   "answer": "Rd8+",
+   "uci": "d6d8",
+   "line": "1. Rd8+ Re8 2. Rxe8#",
+   "why": "A back-rank mate: the black king is boxed in by its own pawns on f7, g7 and h7, so a check along the eighth rank is mate. The line: 1. Rd8+ Re8 2. Rxe8#."
+  },
+  {
+   "fen": "6k1/5ppp/3p3b/4q3/8/8/Q4PPP/4R1K1 w - - 0 1",
+   "answer": "Qa8+",
+   "uci": "a2a8",
+   "line": "1. Qa8+ Qe8 2. Qxe8#",
+   "why": "A back-rank mate: the black king is boxed in by its own pawns on f7, g7 and h7, so a check along the eighth rank is mate. The line: 1. Qa8+ Qe8 2. Qxe8#."
+  },
+  {
+   "fen": "6k1/5ppp/2r5/6b1/2R5/6n1/R1Q2PPP/6K1 w - - 0 1",
+   "answer": "Ra8+",
+   "uci": "a2a8",
+   "line": "1. Ra8+ Rc8 2. Rcxc8+ Bd8 3. Rxd8#",
+   "why": "A back-rank mate: the black king is boxed in by its own pawns on f7, g7 and h7, so a check along the eighth rank is mate. The line: 1. Ra8+ Rc8 2. Rcxc8+ Bd8 3. Rxd8#."
+  },
+  {
+   "fen": "6k1/3r1ppp/8/2R5/8/8/5PPP/2N3K1 w - - 0 1",
+   "answer": "Rc8+",
+   "uci": "c5c8",
+   "line": "1. Rc8+ Rd8 2. Rxd8#",
+   "why": "A back-rank mate: the black king is boxed in by its own pawns on f7, g7 and h7, so a check along the eighth rank is mate. The line: 1. Rc8+ Rd8 2. Rxd8#."
+  }
+ ],
+ "DA": [
+  {
+   "fen": "r5k1/p1Qp1rp1/1p2Pp2/n6q/P2P3P/2P1PP2/4KP2/3R2R1 b - - 0 24",
+   "answer": "dxe6",
+   "uci": "d7e6",
+   "line": "24...dxe6 25. Qd6 Qd5 26. Qxd5 exd5",
+   "why": "dxe6 opens the line of the rook on f7, which then attacks the queen on c7 (a discovered attack). The line: 24...dxe6 25. Qd6 Qd5 26. Qxd5 exd5."
+  },
+  {
+   "fen": "1r3rk1/1pq2pb1/2nNB1p1/nR2P3/5Q2/2P3PP/P4PK1/4R3 b - - 0 29",
+   "answer": "fxe6",
+   "uci": "f7e6",
+   "line": "29...fxe6 30. Qg4 Nd8 31. Rd1 Nac6",
+   "why": "fxe6 opens the line of the rook on f8, which then attacks the queen on f4 (a discovered attack). The line: 29...fxe6 30. Qg4 Nd8 31. Rd1 Nac6."
+  },
+  {
+   "fen": "2rk2n1/Np1nbp1r/2pp3p/p2P4/2QB2q1/P6N/1PP2P2/R3K2R w KQ - 0 24",
+   "answer": "Bb6+",
+   "uci": "d4b6",
+   "line": "24. Bb6+ Nxb6 25. Qxg4 Nf6 26. Qf3",
+   "why": "Bb6+ opens the line of the queen on c4, which then attacks the queen on g4 (a discovered attack). The line: 24. Bb6+ Nxb6 25. Qxg4 Nf6 26. Qf3."
+  },
+  {
+   "fen": "3r2k1/4npp1/2p3p1/r3b3/N3P3/pP6/P2B1PPP/2RQKB1R w K - 0 19",
+   "answer": "Bxa5",
+   "uci": "d2a5",
+   "line": "19. Bxa5 Rxd1+ 20. Rxd1 c5 21. Bb5",
+   "why": "Bxa5 opens the line of the queen on d1, which then attacks the rook on d8 (a discovered attack). The line: 19. Bxa5 Rxd1+ 20. Rxd1 c5 21. Bb5."
+  },
+  {
+   "fen": "1k2r2r/ppqbbpp1/2p4p/3n4/Pn1QR1PN/1BN4P/1PPB1P2/R2K4 b - - 0 20",
+   "answer": "Bf6",
+   "uci": "e7f6",
+   "line": "20...Bf6 21. Nxd5 Nxd5 22. Qd3 Rxe4",
+   "why": "Bf6 opens the line of the rook on e8, which then attacks the rook on e4 (a discovered attack). The line: 20...Bf6 21. Nxd5 Nxd5 22. Qd3 Rxe4."
+  }
+ ],
+ "PS": [
+  {
+   "fen": "3q1rk1/3r1bpp/p1n5/2P2p2/PpN2PPn/4B2P/1P6/2RQRBK1 b - - 0 25",
+   "answer": "Rxd1",
+   "uci": "d7d1",
+   "line": "25...Rxd1 26. Rcxd1 Qe7 27. Bf2 Nf3+",
+   "why": "Rxd1 attacks the rook on e1; when it moves, the bishop on f1 is lost (a skewer). The line: 25...Rxd1 26. Rcxd1 Qe7 27. Bf2 Nf3+."
+  },
+  {
+   "fen": "4kb2/2Q1pp2/8/2Pp1b1p/2PP3P/p3PPB1/P5P1/R3K2R w KQ - 7 35",
+   "answer": "Qb8+",
+   "uci": "c7b8",
+   "line": "35. Qb8+ Kd7 36. c6+ Kxc6 37. Qc7#",
+   "why": "Qb8+ attacks the king on e8; when it moves, the bishop on f8 is lost (a skewer). The line: 35. Qb8+ Kd7 36. c6+ Kxc6 37. Qc7#."
+  },
+  {
+   "fen": "2k4r/pp3pP1/2n4p/2P5/nb2K2P/1p2B3/5PP1/3r1B1R b - - 0 23",
+   "answer": "Re8+",
+   "uci": "h8e8",
+   "line": "23...Re8+ 24. Kf4 b2 25. Bc4 b1=Q",
+   "why": "Re8+ attacks the king on e4; when it moves, the bishop on e3 is lost (a skewer). The line: 23...Re8+ 24. Kf4 b2 25. Bc4 b1=Q."
+  },
+  {
+   "fen": "1rb2b2/p2q2p1/1p4k1/2p2p2/P3BPPr/n1N4p/Q2P3P/R2R2K1 w - - 0 26",
+   "answer": "Bxf5+",
+   "uci": "e4f5",
+   "line": "26. Bxf5+ Qxf5 27. gxf5+ Bxf5 28. Qxa3",
+   "why": "Bxf5+ attacks the queen on d7; when it moves, the bishop on c8 is lost (a skewer). The line: 26. Bxf5+ Qxf5 27. gxf5+ Bxf5 28. Qxa3."
+  },
+  {
+   "fen": "rn1R3r/p2pk1pp/4pp2/3b4/Q3n3/4BN2/pP2BPPP/4K2R w K - 1 20",
+   "answer": "Rxh8",
+   "uci": "d8h8",
+   "line": "20. Rxh8 g5 21. O-O g4 22. Nd4",
+   "why": "Rxh8 pins the knight on b8 to the rook on a8. The line: 20. Rxh8 g5 21. O-O g4 22. Nd4."
+  }
+ ],
+ "FK": [
+  {
+   "fen": "r3k1r1/1b2bpp1/2p2n1p/1p2q3/p1B1P3/1Q2B1N1/PP3PPP/R2R2K1 w q - 0 20",
+   "answer": "Bxf7+",
+   "uci": "c4f7",
+   "line": "20. Bxf7+ Kf8 21. Qe6 Qxe6 22. Bxe6",
+   "why": "Bxf7+: the bishop on f7 attacks the king on e8 and the rook on g8 at once (a fork). The line: 20. Bxf7+ Kf8 21. Qe6 Qxe6 22. Bxe6."
+  },
+  {
+   "fen": "2r2b1r/1pNbkp2/p6p/1P4p1/Pq6/2P2P1P/3PNP2/R1B1K2R w KQ - 0 23",
+   "answer": "Nd5+",
+   "uci": "c7d5",
+   "line": "23. Nd5+ Kd8 24. Nxb4 Bxb4 25. cxb4",
+   "why": "Nd5+: the knight on d5 attacks the king on e7 and the queen on b4 at once (a fork). The line: 23. Nd5+ Kd8 24. Nxb4 Bxb4 25. cxb4."
+  },
+  {
+   "fen": "r4rk1/3nq1pp/8/1N1bpp2/2B1pQ2/P6P/1B1N1PP1/R5K1 w - - 2 24",
+   "answer": "Bxd5+",
+   "uci": "c4d5",
+   "line": "24. Bxd5+ Kh8 25. Qe3 Rad8 26. a4",
+   "why": "Bxd5+: the bishop on d5 attacks the rook on a8 and the king on g8 at once (a fork). The line: 24. Bxd5+ Kh8 25. Qe3 Rad8 26. a4."
+  },
+  {
+   "fen": "rn2k2r/p2p2pp/5p2/Q2bp3/3Nn3/4B3/pP2BPPP/5RK1 w - - 2 23",
+   "answer": "Qxd5",
+   "uci": "a5d5",
+   "line": "23. Qxd5 Nd6 24. Qxa8 exd4 25. Qxb8+",
+   "why": "Qxd5: the queen on d5 attacks the rook on a8 and the knight on e4 at once (a fork). The line: 23. Qxd5 Nd6 24. Qxa8 exd4 25. Qxb8+."
+  },
+  {
+   "fen": "3k2n1/1p2bp1r/1nrp3p/p2P4/4q3/P6N/1PP1QP2/R3K2R b KQ - 3 27",
+   "answer": "Qxh1+",
+   "uci": "e4h1",
+   "line": "27...Qxh1+ 28. Kd2 Qxd5+ 29. Qd3 Rg7",
+   "why": "Qxh1+: the queen on h1 attacks the knight on h3 and the king on e1 at once (a fork). The line: 27...Qxh1+ 28. Kd2 Qxd5+ 29. Qd3 Rg7."
+  },
+  {
+   "fen": "rn2k2r/p2p3p/5pp1/Q2bp2B/3Nn3/4B3/pP3PPP/5RK1 w - - 0 24",
+   "answer": "Qxd5",
+   "uci": "a5d5",
+   "line": "24. Qxd5 exd4 25. Qxe4+ Kf7 26. Bxd4",
+   "why": "Qxd5: the queen on d5 attacks the rook on a8 and the knight on e4 at once (a fork). The line: 24. Qxd5 exd4 25. Qxe4+ Kf7 26. Bxd4."
+  }
+ ],
+ "MM": [
+  {
+   "fen": "2bk4/4b1Q1/3rp3/p1P1N3/3R3p/1P1B1N2/2P2PPP/2B1K2R w K - 5 27",
+   "answer": "cxd6",
+   "uci": "c5d6",
+   "line": "27. cxd6 Bd7 28. Ba6 Bb5 29. Qxe7#",
+   "why": "The mate: 27. cxd6 Bd7 28. Ba6 Bb5 29. Qxe7#."
+  },
+  {
+   "fen": "r1NR1r2/p4kp1/1pn1p2p/8/1Q6/P1P2P2/2P3PP/1K5R w - - 6 26",
+   "answer": "Rxf8+",
+   "uci": "d8f8",
+   "line": "26. Rxf8+ Kg6 27. Qe4+ Kg5 28. Qg4#",
+   "why": "The mate: 26. Rxf8+ Kg6 27. Qe4+ Kg5 28. Qg4#."
+  },
+  {
+   "fen": "Qqk2b2/3n1N2/5nBp/2Np4/pp1P4/P3P3/1P2KP2/3R4 w - - 1 35",
+   "answer": "Qa6+",
+   "uci": "a8a6",
+   "line": "35. Qa6+ Kc7 36. Ne6#",
+   "why": "The mate: 35. Qa6+ Kc7 36. Ne6#."
+  },
+  {
+   "fen": "3rkr2/p4ppp/2p3bn/1p2P3/3b2PP/P7/q4PK1/3R3R b - - 1 24",
+   "answer": "Qxf2+",
+   "uci": "a2f2",
+   "line": "24...Qxf2+ 25. Kh3 Qf3+ 26. Kh2 Nxg4#",
+   "why": "The mate: 24...Qxf2+ 25. Kh3 Qf3+ 26. Kh2 Nxg4#."
+  },
+  {
+   "fen": "r2q1r1k/n2b1p2/3pp3/p2n2Q1/1p5P/P2B4/1PP2PP1/2KR2NR w - - 2 23",
+   "answer": "Qh6+",
+   "uci": "g5h6",
+   "line": "23. Qh6+ Kg8 24. Qh7#",
+   "why": "The mate: 23. Qh6+ Kg8 24. Qh7#."
+  },
+  {
+   "fen": "1rBR4/2p2pk1/1p1R4/p1r1p2P/8/7P/5PK1/8 w - - 1 33",
+   "answer": "h6+",
+   "uci": "h5h6",
+   "line": "33. h6+ Kh7 34. Bf5#",
+   "why": "The mate: 33. h6+ Kh7 34. Bf5#."
+  }
+ ],
+ "XT": [
+  {
+   "fen": "2krR3/ppp3p1/2n3p1/3p1b2/3P4/P1P3RP/1P3PP1/5NK1 b - - 0 25",
+   "answer": "Rxe8",
+   "uci": "d8e8",
+   "line": "25...Rxe8 26. Ne3 Bb1 27. Rf3 Ba2",
+   "why": "You were ahead, and Rxe8 was an even trade. When ahead, trade pieces: there is less counterplay and your extra material counts for more. After 25...Rxe8 26. Ne3 Bb1 27. Rf3 Ba2 you keep the lead."
+  },
+  {
+   "fen": "r2r2k1/1b2nppp/1p2p3/Pp2P3/P3N3/5N2/5PPP/R4RK1 b - - 0 19",
+   "answer": "Bxe4",
+   "uci": "b7e4",
+   "line": "19...Bxe4 20. axb5 bxa5 21. Ng5 Bd5",
+   "why": "You were ahead, and Bxe4 was an even trade. When ahead, trade pieces: there is less counterplay and your extra material counts for more. After 19...Bxe4 20. axb5 bxa5 21. Ng5 Bd5 you keep the lead."
+  },
+  {
+   "fen": "r2q1rk1/1b2Bppp/1p2p3/np1nP3/PP2N3/5N2/5PPP/R2Q1RK1 b - - 0 17",
+   "answer": "Nxe7",
+   "uci": "d5e7",
+   "line": "17...Nxe7 18. Qe2 Nc4 19. Rad1 Qb8",
+   "why": "You were ahead, and Nxe7 was an even trade. When ahead, trade pieces: there is less counterplay and your extra material counts for more. After 17...Nxe7 18. Qe2 Nc4 19. Rad1 Qb8 you keep the lead."
+  },
+  {
+   "fen": "1r2k2r/1p1bbpp1/pq5p/nP1pPN1P/3P4/2P5/R5P1/2BQ1RK1 b k - 0 26",
+   "answer": "Bxf5",
+   "uci": "d7f5",
+   "line": "26...Bxf5 27. Rxf5 Nc4 28. Qg4 O-O",
+   "why": "You were ahead, and Bxf5 was an even trade. When ahead, trade pieces: there is less counterplay and your extra material counts for more. After 26...Bxf5 27. Rxf5 Nc4 28. Qg4 O-O you keep the lead."
+  },
+  {
+   "fen": "r2r2k1/p1Bb1nbp/1pBPp1p1/8/4NP2/3Q2PP/P1P2R2/3RK3 w - - 3 28",
+   "answer": "Bxd7",
+   "uci": "c6d7",
+   "line": "28. Bxd7 Rxd7 29. Qb5 Rdd8 30. Bxd8",
+   "why": "You were ahead, and Bxd7 was an even trade. When ahead, trade pieces: there is less counterplay and your extra material counts for more. After 28. Bxd7 Rxd7 29. Qb5 Rdd8 30. Bxd8 you keep the lead."
+  }
+ ],
+ "TR": [
+  {
+   "fen": "1nk1r3/1pp3pp/r3q3/6Q1/Pp6/2P2PP1/2P5/R6K b - - 2 26",
+   "answer": "Qh3+",
+   "uci": "e6h3",
+   "line": "26...Qh3+ 27. Kg1 Rg6 28. Qg4+ Rxg4",
+   "why": "Rxa4 looks tempting, but after the recaptures you lose about 4 points. Qh3+ is better: 26...Qh3+ 27. Kg1 Rg6 28. Qg4+ Rxg4."
+  },
+  {
+   "fen": "4k3/pp1q1pp1/6N1/4p3/2p1P2p/1nP1n2P/P3KPPQ/3R4 b - - 5 27",
+   "answer": "Qxd1+",
+   "uci": "d7d1",
+   "line": "27...Qxd1+ 28. Kxe3 Qd3#",
+   "why": "Qxh3 looks tempting, but after the recaptures you lose about 8 points. Qxd1+ is better: 27...Qxd1+ 28. Kxe3 Qd3#."
+  },
+  {
+   "fen": "5r1r/2pn1Q2/b2b2Bk/p2P3p/2p5/P6P/1P3PP1/R3R1K1 w - - 1 26",
+   "answer": "Qxd7",
+   "uci": "f7d7",
+   "line": "26. Qxd7 Bc8 27. Qc6 Kxg6 28. Re6+",
+   "why": "Qxf8+ looks tempting, but after the recaptures you lose about 4 points. Qxd7 is better: 26. Qxd7 Bc8 27. Qc6 Kxg6 28. Re6+."
+  },
+  {
+   "fen": "7r/2pQ4/b2b1rBk/p2P3p/2p5/P6P/1P3PP1/R3R1K1 w - - 1 27",
+   "answer": "Re8",
+   "uci": "e1e8",
+   "line": "27. Re8 Kxg6 28. Rxh8 Rf8 29. Qh7+",
+   "why": "Qxd6 looks tempting, but after the recaptures you lose about 6 points. Re8 is better: 27. Re8 Kxg6 28. Rxh8 Rf8 29. Qh7+."
+  },
+  {
+   "fen": "2r2b1r/1pNbkp2/pQn1q2p/6p1/PP5n/2P2B1P/3PNPP1/R1B1K2R w KQ - 5 19",
+   "answer": "Nxe6",
+   "uci": "c7e6",
+   "line": "19. Nxe6 Nxf3+ 20. gxf3 fxe6 21. Qxb7",
+   "why": "Qxc6 looks tempting, but after the recaptures you lose about 6 points. Nxe6 is better: 19. Nxe6 Nxf3+ 20. gxf3 fxe6 21. Qxb7."
+  },
+  {
+   "fen": "1r3rk1/3N1ppp/p3b2q/2b5/4PP1P/p5P1/1PP5/1K1R3R b - - 2 26",
+   "answer": "Rxb2+",
+   "uci": "b8b2",
+   "line": "26...Rxb2+ 27. Ka1 Bxd7 28. Rb1 Rxc2",
+   "why": "Qxh4 looks tempting, but after the recaptures you lose about 8 points. Rxb2+ is better: 26...Rxb2+ 27. Ka1 Bxd7 28. Rb1 Rxc2."
+  }
  ]
 }

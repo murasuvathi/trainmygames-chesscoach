@@ -36,7 +36,7 @@ function loose(c, color) {
 
 // Sentences about this exact mistake (shown after the puzzle is finished, so it does not give the answer away).
 export function explainMistake(p) {
-  const out = [];
+  const out = (p.notes || []).filter((o) => o.code !== 'NC' || (p.notes || []).length === 1).slice(0, 3).map((o) => o.note);
   let mover;
   try { mover = new Chess(p.fen).turn(); } catch (e) { return out; }
   // what the best move was
