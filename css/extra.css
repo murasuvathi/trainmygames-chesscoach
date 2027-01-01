@@ -72,7 +72,7 @@ input[type=file]{font-size:14px;max-width:100%}
 .area:hover{border-color:var(--acc)}.area .rank{width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 .area .abody{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.area .muted{font-size:13px}.area .meta{font-size:12.5px;color:var(--mut)}
 .area .track{display:block;height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin:3px 0}.area .fill{display:block;height:100%;background:var(--acc)}
-.area .go{font-size:24px;color:var(--mut)}.area.big{background:var(--acc2)}
+.area .go{font-size:24px;color:var(--mut)}.area.big{background:var(--soft)}
 .habit{margin:0 0 8px;padding-left:22px;display:grid;gap:4px}
 #improve h3{margin:14px 0 4px;font-size:16px}
 details.concept{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:10px 14px}
