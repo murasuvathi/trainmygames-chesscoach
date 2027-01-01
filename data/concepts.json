@@ -1,0 +1,95 @@
+{
+ "MC": {
+  "name": "Missed check, capture or recapture",
+  "tag": "Look at forcing moves first",
+  "what": "A check, a capture or a recapture was available and it was the best move, but another move was played. Forcing moves change the position the most, so they are the first thing to look at.",
+  "why": "Most players see the plan they had in mind and stop looking. After the opponent moves, the position has changed, but the old plan still feels right.",
+  "habit": ["Say it out loud in your head: checks, captures, threats - for me, then for my opponent.", "If the opponent just took a piece, ask first: can I take it back, and is it safe?", "Only after the forcing moves are ruled out, play your quiet plan."],
+  "study": "Practise with the puzzles below. In each one the best move is a check, a capture or a recapture."
+ },
+ "OM": {
+  "name": "Missed the opponent's move or threat",
+  "tag": "Ask: what does that move want?",
+  "what": "The opponent's last move created a threat (an attack on a piece, a fork, a mate idea) and the reply did not deal with it.",
+  "why": "It is natural to think about your own plan. The threat is invisible until you ask the question, so it helps to make the question a habit after every opponent move.",
+  "habit": ["After every opponent move ask: what does this move attack? what does it open? what does it threaten next?", "Try the 'pass' test: if I passed, what would they do? That is their threat.", "Answer the threat first (move away, defend, block, capture the attacker, or counter with a bigger threat)."],
+  "study": "Each puzzle below has a threat from the opponent. Find the move that deals with it."
+ },
+ "HP": {
+  "name": "Hanging or trapped piece",
+  "tag": "Loose pieces drop off",
+  "what": "A piece was left with no defender (hanging), or had nowhere safe to go (trapped), and the opponent could win it.",
+  "why": "Attention goes to the square you are moving to. The piece you left behind, or the one your move stopped defending, is forgotten.",
+  "habit": ["Before you press the button, check the piece you are moving: what did it defend? what will it no longer defend?", "Count the defenders of every piece you own from time to time: a piece with zero defenders is a target.", "When you see an undefended enemy piece, take it (after a quick safety check)."],
+  "study": "In these puzzles a piece is undefended. Find the free material."
+ },
+ "KS": {
+  "name": "King safety",
+  "tag": "Protect yours, attack theirs",
+  "what": "The king was exposed to an attack (or a chance to attack the opponent's king was missed), and it cost material or the game.",
+  "why": "Pawn moves near your king, an open file or diagonal, or a missing defender can turn a quiet position into a mating attack in two or three moves.",
+  "habit": ["Castle early, and keep the pawns in front of the king where they are.", "Count attackers and defenders around the king before you start a plan elsewhere.", "When the enemy king is open, look for checks first - a mate in 2 or 3 is often hiding there."],
+  "study": "Find the mating attack in each puzzle. The first move is the key."
+ },
+ "SC": {
+  "name": "Missed a sacrifice",
+  "tag": "Give a little to get a lot",
+  "what": "A piece could be given up to win far more (a mate, a bigger piece, or a winning attack), but a safe-looking move was played.",
+  "why": "Giving up material feels wrong, so sacrifices are not even looked at. The way to find them is to calculate the forcing line to the end.",
+  "habit": ["When the enemy king is exposed or pieces are loose, ask: is there a check or capture that forces the reply?", "Calculate the forcing line to the very end before you decide - what do I get at the end?", "If the line wins more than you give, play it. If you cannot see the end, do not."],
+  "study": "In each puzzle, the best move gives up material. Work out what it wins."
+ },
+ "NC": {
+  "name": "Did not convert a winning position",
+  "tag": "When ahead, trade and simplify",
+  "what": "The position was already winning, but it was not turned into a win. The advantage slipped away.",
+  "why": "When ahead, it is tempting to relax, retreat or start a risky attack. The opponent then gets counterplay.",
+  "habit": ["When ahead, trade pieces (not pawns) and keep your king safe.", "Look for forcing moves that keep control: checks, captures, and moves that win more material.", "Before every move ask: does this give the opponent counterplay? If yes, find another one."],
+  "study": "You are already winning in each puzzle. Find the clear way to make it count."
+ },
+ "EG": {
+  "name": "Endgame technique",
+  "tag": "King first, count the pawns",
+  "what": "In a position with few pieces, a winning or drawing chance was missed.",
+  "why": "Endgames are about exact moves. Small things (the opposition, the king's route, the race to queen) decide the result.",
+  "habit": ["Activate the king: in the endgame it is a strong piece.", "Use the opposition and key squares in king and pawn endings.", "Before pushing a pawn, count the race: who queens first, and with check?"],
+  "study": "Go to the Endgames tab: the Daily course and the themes cover these ideas step by step.",
+  "link": "endgame"
+ },
+ "TM": {
+  "name": "Time trouble / rushed critical move",
+  "tag": "Spend the clock where it matters",
+  "what": "A key move was played fast, or the clock ran low, and a mistake followed.",
+  "why": "Too much time on easy moves early leaves little for the hard moments. Under pressure, the blunder check is the first thing skipped.",
+  "habit": ["Budget your clock: at move 20 you should have at least half your time left.", "Play routine moves (recaptures, obvious development) fast.", "Even in a hurry, take 10 seconds for checks, captures and threats on critical moves."],
+  "study": "This one is a habit, not a position. Try it in your next game and watch the time graph in the review."
+ },
+ "LT": {
+  "name": "Long think on a routine move",
+  "tag": "Save your time for hard moments",
+  "what": "A lot of time was spent on a move that was not difficult.",
+  "why": "Not knowing whether a move is easy or hard. Uncertainty feels like a need to think longer.",
+  "habit": ["Decide quickly whether the position is critical (tactics, exchanges) or quiet.", "In quiet positions play sensible moves (develop, castle, connect rooks) in under 30 seconds.", "Use the saved minutes when the position turns sharp."],
+  "study": "This one is a habit, not a position. Aim to have more than half the time left at move 20.",
+  "noPuzzles": true
+ },
+ "QE": {
+  "name": "Early queen move",
+  "tag": "Develop the knights and bishops first",
+  "what": "The queen was moved early (in the first 8 moves) and lost time or was chased.",
+  "why": "The queen is the strongest piece, so it seems good to use it early. But the opponent attacks it with smaller pieces and gains moves.",
+  "habit": ["Develop knights and bishops first, then castle.", "Do not move the queen twice in the opening unless it wins something.", "A queen that comes out early can be chased by a knight or a bishop. Each chase costs you a move."],
+  "study": "This one is an opening habit. Practise your opening lines on the Openings tab.",
+  "link": "openings",
+  "noPuzzles": true
+ },
+ "OT": {
+  "name": "Other",
+  "tag": "Use the three questions",
+  "what": "A mistake that does not fit one of the other types.",
+  "why": "Any position can hide a tactic.",
+  "habit": ["What does the opponent threaten?", "What checks, captures and threats do I have?", "Is every one of my pieces safe after my move?"],
+  "study": "Use the three questions on every move.",
+  "noPuzzles": true
+ }
+}

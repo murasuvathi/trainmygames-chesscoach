@@ -52,7 +52,7 @@ export function initTheme() {
 }
 
 // ---- phone bottom navigation ----
-const PRACTICE = [['puzzles', '\u2726', 'Puzzles', 'From your own mistakes'], ['openings', '\u2654', 'Openings', 'Your repertoire'], ['endgame', '\u265A', 'Endgames', 'Course and themes']];
+const PRACTICE = [['improve', '\u2691', 'Areas to improve', 'Your mistake types, with ideas'], ['puzzles', '\u2726', 'Puzzles', 'From your own mistakes'], ['openings', '\u2654', 'Openings', 'Your repertoire'], ['endgame', '\u265A', 'Endgames', 'Course and themes']];
 const MORE = [['start', '\u2302', 'Start', 'Connect games or upload PGN'], ['privacy', '\u2699', 'Privacy & data', 'Backup, restore, delete']];
 export function initNav(show) {
   const bn = document.getElementById('bnav'), sh = document.getElementById('sheet'), bg = document.getElementById('sheetBg');
@@ -69,7 +69,7 @@ export function initNav(show) {
   bn.querySelectorAll('button').forEach((b) => { b.onclick = () => { if (b.dataset.t) { close(); show(b.dataset.t); } else if (sh.classList.contains('open')) close(); else open(b.dataset.s); }; });
   return (tab) => {
     close();
-    const grp = ['puzzles', 'openings', 'endgame'].includes(tab) ? 'practice' : ['start', 'privacy'].includes(tab) ? 'more' : null;
+    const grp = ['improve', 'puzzles', 'openings', 'endgame'].includes(tab) ? 'practice' : ['start', 'privacy'].includes(tab) ? 'more' : null;
     bn.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab || (!!grp && b.dataset.s === grp)));
   };
 }

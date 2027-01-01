@@ -24,7 +24,7 @@ export async function drawToday(ctx) {
   // ---- stats ----
   const ids = [...S.puzzleProg.values()].filter((p) => (p.streak || 0) > 0).map((p) => p.id);
   const nLines = ids.filter((i) => i.startsWith('ol:')).length, nEg = ids.filter((i) => i.startsWith('eg:')).length;
-  const nPz = ids.filter((i) => !/^(ol|eg|egl):/.test(i)).length;
+  const nPz = ids.filter((i) => !/^(ol|eg|egl|cp):/.test(i)).length;
   const pr = R.practice;
 
   // ---- plan ----

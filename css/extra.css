@@ -65,3 +65,17 @@ input[type=file]{font-size:14px;max-width:100%}
   #sheet button:active,#sheet button:hover{background:var(--soft)}
   #sheet .i{font-size:24px;width:30px;text-align:center;color:var(--acc)}#sheet small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}
 }
+
+/* Areas to improve + concept notes */
+.areas{display:grid;gap:10px}
+.area{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.area:hover{border-color:var(--acc)}.area .rank{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.area .abody{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.area .muted{font-size:13px}.area .meta{font-size:12.5px;color:var(--mut)}
+.area .track{display:block;height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin:3px 0}.area .fill{display:block;height:100%;background:var(--acc)}
+.area .go{font-size:24px;color:var(--mut)}.area.big{background:var(--acc2)}
+.habit{margin:0 0 8px;padding-left:22px;display:grid;gap:4px}
+#improve h3{margin:14px 0 4px;font-size:16px}
+details.concept{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:10px 14px}
+details.concept summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.concept .cbody{padding-top:8px;font-size:14.5px}.details.concept p{margin:6px 0}
+.cwhat:not(:empty){background:var(--acc2);color:var(--ink);border-radius:10px;padding:2px 12px;margin-bottom:6px}

@@ -37,3 +37,6 @@ Not included from the private trainer: the nightly scheduled review, PIN login a
 - Board: tap-to-move or drag a piece, slide animation, move sounds (mute button in the header).
 - Colour theme follows the device; the header button switches automatic / light / dark.
 - First visit shows a short welcome that leads to connecting games.
+
+- **Improve** tab: your mistakes grouped by type (`data/concepts.json` holds the theory), with practice positions per type (`data/concept_puzzles.json`, checked with Stockfish).
+- **Puzzles** tab: filter by mistake type, and each puzzle has a "Why this went wrong" note that explains the idea and your exact mistake.

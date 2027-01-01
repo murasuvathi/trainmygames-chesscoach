@@ -8,10 +8,12 @@ import { Board, Drill, esc } from './board.js';
 import { drawEndgame, openLesson, openPractice } from './endgame.js';
 import { drawOpenings, openLineById } from './openings.js';
 import { drawToday } from './today.js';
+import { drawImprove } from './improve.js';
+import { loadConcepts, explainMistake, conceptHtml } from './concepts.js';
 import { initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const TABS = ['start', 'today', 'games', 'puzzles', 'openings', 'endgame', 'progress', 'privacy'];
+const TABS = ['start', 'today', 'games', 'improve', 'puzzles', 'openings', 'endgame', 'progress', 'privacy'];
 const S = { nav: null, games: [], who: '', tab: 'start', pool: null, job: null, review: null, pz: null, prDays: 14, prVs: 'previous', puzzleProg: new Map() };
 const key = (g) => g.source + ':' + g.player;
 const label = (k) => { const [s, ...n] = k.split(':'); return (s === 'lichess' ? 'Lichess' : s === 'chesscom' ? 'Chess.com' : 'PGN') + ': ' + n.join(':'); };
@@ -33,6 +35,8 @@ const ctx = {
   S, $, store, show: (t) => show(t), getPool, record, myGames, sortGames, job: {},
   openReviewById: async (id) => { show('games'); await openReview(id); },
   openLine: async (id, mode) => { show('openings'); await openLineById(ctx, id, mode); },
+  openPuzzles: (code) => { S.pzTheme = code || ''; show('puzzles'); },
+  openImprove: (code) => { S.imp = code || null; show('improve'); },
   openEndgameDay: async (d) => { S.egView = 'days'; show('endgame'); await openLesson(ctx, d); },
   openEndgamePos: async (d, i) => { S.egView = 'days'; show('endgame'); await openPractice(ctx, d, i); },
 };
@@ -45,7 +49,7 @@ function show(t) {
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   markNav(t);
   if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
-  ({ start: drawStart, today: () => drawToday(ctx), games: drawGames, puzzles: loadPuzzles, openings: () => drawOpenings(ctx), endgame: () => drawEndgame(ctx), progress: drawProgress, privacy: drawPrivacy })[t]();
+  ({ start: drawStart, today: () => drawToday(ctx), games: drawGames, improve: () => drawImprove(ctx), puzzles: loadPuzzles, openings: () => drawOpenings(ctx), endgame: () => drawEndgame(ctx), progress: drawProgress, privacy: drawPrivacy })[t]();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('#nav button').forEach((b) => { b.onclick = () => show(b.dataset.t); });
@@ -269,8 +273,12 @@ function rvGo(p) {
 // ---------------------------------------------------------------- puzzles
 async function loadPuzzles() {
   const box = $('#puzzles');
-  const list = myGames().sort(sortGames).flatMap(puzzlesOf);
-  S.pz = { all: list, q: [], i: 0, mode: S.pz ? S.pz.mode : 'due', tok: 0 };
+  const full = myGames().sort(sortGames).flatMap(puzzlesOf);
+  try { S.con = await loadConcepts(); } catch (e) { S.con = S.con || {}; }
+  const th = S.pzTheme && full.some((x) => (x.codes || []).includes(S.pzTheme)) ? S.pzTheme : '';
+  if (!th) S.pzTheme = '';
+  const list = th ? full.filter((x) => (x.codes || []).includes(th)) : full;
+  S.pz = { all: list, full, q: [], i: 0, mode: S.pz ? S.pz.mode : 'due', tok: 0 };
   if (!list.length) {
     box.innerHTML = `<div class="card"><h2>No puzzles yet</h2><p class="muted">${myGames().length ? 'No big mistakes (5+ win %) were found in your games - nice. Analyse more games to get puzzles.' : 'Puzzles are made from your own mistakes. Analyse some games on the Start tab first.'}</p></div>`;
     return;
@@ -283,6 +291,13 @@ function setPzMode(m) {
   P.q = m === 'due' ? [...P.all].sort((a, b) => (streakOf(a) > 0) - (streakOf(b) > 0) || ((S.puzzleProg.get(a.id) || {}).last || '').localeCompare((S.puzzleProg.get(b.id) || {}).last || '')) : [...P.all];
   showPuzzle(0);
 }
+function themeSel(P) {
+  const con = S.con || {}, cnt = {};
+  P.full.forEach((x) => (x.codes || []).forEach((c) => { if (c !== 'OT' && con[c]) cnt[c] = (cnt[c] || 0) + 1; }));
+  const ks = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  if (!ks.length) return '';
+  return `<label class="muted" style="display:flex;align-items:center;gap:6px">Type <select id="pzTheme"><option value="">All (${P.full.length})</option>${ks.map((c) => `<option value="${c}"${S.pzTheme === c ? ' selected' : ''}>${esc(con[c].name)} (${cnt[c]})</option>`).join('')}</select></label>`;
+}
 function stepPuzzle(d) { const P = S.pz; if (P && P.q.length) showPuzzle((P.i + d + P.q.length) % P.q.length); }
 function pzProgress() {
   const P = S.pz, solved = P.all.filter((x) => streakOf(x) > 0).length, t = $('#pzSolved'), b = $('#pzBar');
@@ -293,13 +308,16 @@ function showPuzzle(i) {
   P.i = i; S.pzCur = null;
   $('#puzzles').innerHTML = `<div class="card"><div class="row" style="margin-bottom:12px"><b>Puzzle from your game</b>
     <span class="tag">${i + 1} of ${P.q.length}</span><span class="tag ok" id="pzSolved"></span><div class="bar"><i id="pzBar"></i></div>
-    <div class="seg"><button id="mDue" class="${P.mode === 'due' ? 'on' : ''}">Unsolved first</button><button id="mNew" class="${P.mode === 'new' ? 'on' : ''}">Newest first</button></div></div>
+    <div class="seg"><button id="mDue" class="${P.mode === 'due' ? 'on' : ''}">Unsolved first</button><button id="mNew" class="${P.mode === 'new' ? 'on' : ''}">Newest first</button></div>${themeSel(P)}</div>
     <div class="trainer"><div class="board" id="pzBoard"></div><div class="panel">
     <div class="side"><i class="${side}"></i>${side === 'w' ? 'White' : 'Black'} to move</div><div class="msg" id="pzMsg"></div>
     <div class="muted">In the game you played <b>${esc(p.played)}</b> (lost ${p.loss} win %). Find the better move. <span class="tag">${esc(CODE_NAMES[p.theme] || p.theme)}</span></div>
     <div id="pzLine"></div>
     <div class="row" style="margin-top:12px"><button class="btn g" id="pzPrev">&larr; Previous</button><button class="btn" id="pzNext">Next puzzle &rarr;</button><button class="btn l" id="pzHint">Hint</button><button class="btn l" id="pzAns">Show answer</button>${p.url ? `<a target="_blank" rel="noopener" href="${esc(p.url)}">open the game</a>` : ''}</div>
-    <div class="hintbar"><span class="kbd">&larr;</span> previous &nbsp;<span class="kbd">&rarr;</span> next &nbsp;<span class="kbd">H</span> hint &nbsp;<span class="kbd">A</span> answer</div></div></div></div>`;
+    <div class="hintbar"><span class="kbd">&larr;</span> previous &nbsp;<span class="kbd">&rarr;</span> next &nbsp;<span class="kbd">H</span> hint &nbsp;<span class="kbd">A</span> answer</div></div></div>${conceptHtml(S.con || {}, p)}</div>`;
+  const ts = $('#pzTheme'); if (ts) ts.onchange = () => { S.pzTheme = ts.value; loadPuzzles(); };
+  document.querySelectorAll('#puzzles [data-imp]').forEach((b) => { b.onclick = () => ctx.openImprove(b.dataset.imp); });
+  const what = () => { const w = $('#pzWhat'); if (w && tok === P.tok) w.innerHTML = explainMistake(p).map((t) => `<p>${esc(t)}</p>`).join(''); };
   $('#mDue').onclick = () => setPzMode('due'); $('#mNew').onclick = () => setPzMode('new');
   $('#pzPrev').onclick = () => stepPuzzle(-1); $('#pzNext').onclick = () => stepPuzzle(1);
   pzProgress();
@@ -317,10 +335,10 @@ function showPuzzle(i) {
     if (tok === P.tok) pzProgress();
   };
   const d = new Drill(board, { fen: p.fen, moves: [p.answerUci], orient: side, msg, prompt: 'Find the best move',
-    onEnd: async (errs) => { if (over || tok !== P.tok) return; over = true; const ok = errs === 0; msg(ok ? '✓ Correct! Press → for the next puzzle.' : 'Not this time - it will come back.', ok ? 'good' : 'bad'); $('#pzLine').innerHTML = p.line ? `<div class="note">Line: ${esc(p.line)}</div>` : ''; await record(ok); } });
+    onEnd: async (errs) => { if (over || tok !== P.tok) return; over = true; const ok = errs === 0; msg(ok ? '✓ Correct! Press → for the next puzzle.' : 'Not this time - it will come back.', ok ? 'good' : 'bad'); $('#pzLine').innerHTML = p.line ? `<div class="note">Line: ${esc(p.line)}</div>` : ''; what(); await record(ok); } });
   S.pzCur = {
     hint() { if (over) return; board.hint = p.answerUci.slice(0, 2) + p.answerUci.slice(0, 2); board.render(); },
-    async reveal() { if (over) return; over = true; board.set(p.fen, side, [], null, false); board.hint = p.answerUci; board.render(); msg('The best move was ' + p.answer, 'bad'); $('#pzLine').innerHTML = p.line ? `<div class="note">Line: ${esc(p.line)}</div>` : ''; await record(false); },
+    async reveal() { if (over) return; over = true; board.set(p.fen, side, [], null, false); board.hint = p.answerUci; board.render(); msg('The best move was ' + p.answer, 'bad'); $('#pzLine').innerHTML = p.line ? `<div class="note">Line: ${esc(p.line)}</div>` : ''; what(); await record(false); },
   };
   $('#pzHint').onclick = () => S.pzCur && S.pzCur.hint(); $('#pzAns').onclick = () => S.pzCur && S.pzCur.reveal();
   d.start();

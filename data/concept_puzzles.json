@@ -1,0 +1,252 @@
+{
+ "SC": [
+  {
+   "fen": "r4r2/pp5k/3P2p1/2pQ4/1NP1p1bP/6R1/PP2P3/2K2R2 w - - 1 27",
+   "answer": "Rf7+",
+   "uci": "f1f7",
+   "line": "27. Rf7+ Rxf7 28. Qxf7+ Kh8 29. Rxg4",
+   "why": "Rf7+ gives up material on purpose, but the forcing line wins more back: 27. Rf7+ Rxf7 28. Qxf7+ Kh8 29. Rxg4."
+  },
+  {
+   "fen": "2k4r/pp4b1/2pr2pp/1nN1p3/8/1Q3BP1/P2B1P1P/2RR1K2 w - - 6 30",
+   "answer": "Nxb7",
+   "uci": "c5b7",
+   "line": "30. Nxb7 Rxd2 31. Rxd2 Kb8 32. Nc5",
+   "why": "Nxb7 gives up material on purpose, but the forcing line wins more back: 30. Nxb7 Rxd2 31. Rxd2 Kb8 32. Nc5."
+  },
+  {
+   "fen": "r2q1rk1/1p4p1/p2pb2p/2P2p2/P2pn2b/B2B3P/2PPQPPN/1R2R1K1 b - - 0 24",
+   "answer": "Bxf2+",
+   "uci": "h4f2",
+   "line": "24...Bxf2+ 25. Qxf2 Nxf2 26. Kxf2 Ba2",
+   "why": "Bxf2+ gives up material on purpose, but the forcing line wins more back: 24...Bxf2+ 25. Qxf2 Nxf2 26. Kxf2 Ba2."
+  },
+  {
+   "fen": "r1bqkbnr/p2p1ppp/2n5/1ppNp2Q/2BPP3/8/PPP2PPP/R1B1K1NR w KQkq - 1 7",
+   "answer": "Nc7+",
+   "uci": "d5c7",
+   "line": "7. Nc7+ Qxc7 8. Qxf7+ Kd8 9. Qxf8#",
+   "why": "Nc7+ gives up material on purpose, but the forcing line wins more back: 7. Nc7+ Qxc7 8. Qxf7+ Kd8 9. Qxf8#."
+  },
+  {
+   "fen": "r1b1k1nr/pp1nqpbp/2p1p1p1/3p4/2P4P/1PN1PN2/PB1P1PP1/R2QKB1R w KQkq - 1 8",
+   "answer": "Nxd5",
+   "uci": "c3d5",
+   "line": "8. Nxd5 exd5 9. Bxg7 f6 10. Bxh8",
+   "why": "Nxd5 gives up material on purpose, but the forcing line wins more back: 8. Nxd5 exd5 9. Bxg7 f6 10. Bxh8."
+  }
+ ],
+ "KS": [
+  {
+   "fen": "3qr1k1/1p2n3/p4ppR/4Q3/2pP2P1/B1R5/P4P2/5K2 w - - 0 33",
+   "answer": "Qxf6",
+   "uci": "e5f6",
+   "line": "33. Qxf6 Qxd4 34. Rh8#",
+   "why": "Qxf6 starts a mating attack against the exposed king: 33. Qxf6 Qxd4 34. Rh8#."
+  },
+  {
+   "fen": "5k1r/5pp1/3pp3/4q3/rNP5/5B2/5P2/3KR2q b - - 3 33",
+   "answer": "Qhxe1+",
+   "uci": "h1e1",
+   "line": "33...Qhxe1+ 34. Kc2 Q5c3#",
+   "why": "Qhxe1+ starts a mating attack against the exposed king: 33...Qhxe1+ 34. Kc2 Q5c3#."
+  },
+  {
+   "fen": "3r3r/4k1p1/Q1p3Bn/4P1N1/1q6/6Pp/1PP2P1P/R2R2K1 w - - 3 29",
+   "answer": "Qa7+",
+   "uci": "a6a7",
+   "line": "29. Qa7+ Rd7 30. Qxd7+ Kf8 31. Qe8#",
+   "why": "Qa7+ starts a mating attack against the exposed king: 29. Qa7+ Rd7 30. Qxd7+ Kf8 31. Qe8#."
+  },
+  {
+   "fen": "r2q2k1/1b3r1R/p2Ppn2/8/3PB3/p4N2/PP1Q1PP1/2R1K3 w - - 0 23",
+   "answer": "Qg5+",
+   "uci": "d2g5",
+   "line": "23. Qg5+ Kf8 24. Rh8+ Ng8 25. Rxg8#",
+   "why": "Qg5+ starts a mating attack against the exposed king: 23. Qg5+ Kf8 24. Rh8+ Ng8 25. Rxg8#."
+  },
+  {
+   "fen": "r2q4/pB2k3/1p2prp1/4N1Q1/1np1N3/5R2/PBPP2PP/7K w - - 2 25",
+   "answer": "Qxf6+",
+   "uci": "g5f6",
+   "line": "25. Qxf6+ Ke8 26. Qf7#",
+   "why": "Qxf6+ starts a mating attack against the exposed king: 25. Qxf6+ Ke8 26. Qf7#."
+  }
+ ],
+ "MC": [
+  {
+   "fen": "rnbr1bk1/p5p1/4pq1p/1Ppp1p2/2P4P/P3PNR1/1B1NBP2/R3K3 w Q - 0 22",
+   "answer": "Bxf6",
+   "uci": "b2f6",
+   "line": "22. Bxf6 Re8 23. Bc3 Nd7 24. Ne5",
+   "why": "Taking back is the first thing to look at after a capture. Bxf6 leads to a clear edge: 22. Bxf6 Re8 23. Bc3 Nd7 24. Ne5."
+  },
+  {
+   "fen": "1r2r1k1/bbp1npp1/p1np2qp/8/1B2P3/1N3N1P/PP1Q1PP1/2R1RB1K b - - 0 20",
+   "answer": "Nxb4",
+   "uci": "c6b4",
+   "line": "20...Nxb4 21. Qxb4 Bxf2 22. Re2 Bc6",
+   "why": "Taking back is the first thing to look at after a capture. Nxb4 leads to a clear edge: 20...Nxb4 21. Qxb4 Bxf2 22. Re2 Bc6."
+  },
+  {
+   "fen": "8/kpQ4p/p5p1/8/4p1P1/5r2/PP3P1P/2R1K2R w - - 0 30",
+   "answer": "Qc5+",
+   "uci": "c7c5",
+   "line": "30. Qc5+ Ka8 31. Qc8+ Ka7 32. Rc7",
+   "why": "Checks come first: the opponent must answer it. Qc5+ leads to a clear edge: 30. Qc5+ Ka8 31. Qc8+ Ka7 32. Rc7."
+  },
+  {
+   "fen": "rn2k3/pp4p1/3rPpqp/8/2p1n3/P1P2P2/2Q1P1PP/3RKB1R w K - 0 22",
+   "answer": "Rxd6",
+   "uci": "d1d6",
+   "line": "22. Rxd6 Nc6 23. fxe4 Qg5 24. g3",
+   "why": "Taking back is the first thing to look at after a capture. Rxd6 leads to a clear edge: 22. Rxd6 Nc6 23. fxe4 Qg5 24. g3."
+  },
+  {
+   "fen": "3k2n1/1p2bp1r/1nrp3p/pQ1P4/6q1/P6N/1PP2P2/R3K2R b KQ - 1 26",
+   "answer": "Qe4+",
+   "uci": "g4e4",
+   "line": "26...Qe4+ 27. Kf1 Qxh1+ 28. Ng1 Qxd5",
+   "why": "Checks come first: the opponent must answer it. Qe4+ leads to a clear edge: 26...Qe4+ 27. Kf1 Qxh1+ 28. Ng1 Qxd5."
+  },
+  {
+   "fen": "r2nr1k1/2p2pp1/1q5p/3pP3/p3B3/P1P2N2/1P2QbPP/R1B1R1K1 w - - 0 21",
+   "answer": "Qxf2",
+   "uci": "e2f2",
+   "line": "21. Qxf2 Qxf2+ 22. Kxf2 dxe4 23. Rxe4",
+   "why": "Taking back is the first thing to look at after a capture. Qxf2 leads to a clear edge: 21. Qxf2 Qxf2+ 22. Kxf2 dxe4 23. Rxe4."
+  }
+ ],
+ "OM": [
+  {
+   "fen": "2rk2nr/1ppnbpB1/3p3p/pN1P4/2Q3Pq/P6N/1PP2P2/R3K2R b KQ - 0 21",
+   "answer": "Rh7",
+   "uci": "h8h7",
+   "line": "21...Rh7 22. Bd4 Qxg4 23. Rg1 Qe4+",
+   "why": "The opponent was threatening Bxh8. Rh7 is the move that deals with it. After every opponent move, ask: what does it want?"
+  },
+  {
+   "fen": "3rr1k1/pp3ppp/2nq4/8/P2p4/2P2b1P/1QP1BPP1/3RR1K1 w - - 0 22",
+   "answer": "Bxf3",
+   "uci": "e2f3",
+   "line": "22. Bxf3 Rxe1+ 23. Rxe1 Rb8 24. Rd1",
+   "why": "The opponent was threatening Bxe2. Bxf3 is the move that deals with it. After every opponent move, ask: what does it want?"
+  },
+  {
+   "fen": "r2q1k1r/N2pb1p1/1B2p1p1/p3p3/7P/3Q1b2/PPP2P2/2KR2R1 b - - 3 20",
+   "answer": "e4",
+   "uci": "e5e4",
+   "line": "20...e4 21. Qb5 Qe8 22. Rxd7 Rb8",
+   "why": "The opponent was threatening Qxf3+. e4 is the move that deals with it. After every opponent move, ask: what does it want?"
+  },
+  {
+   "fen": "rnbq1rk1/p4ppp/1p3n2/2NpP3/8/2P2P2/P1PPB1PP/R1BQK2R b KQ - 0 10",
+   "answer": "bxc5",
+   "uci": "b6c5",
+   "line": "10...bxc5 11. exf6 Qxf6 12. O-O Re8",
+   "why": "The opponent was threatening Nd3. bxc5 is the move that deals with it. After every opponent move, ask: what does it want?"
+  },
+  {
+   "fen": "r3k2r/pp1b1ppp/1qn1p3/3pP1B1/3P4/b1Pp1N2/PP3PPP/1R1QK2R w Kkq - 0 11",
+   "answer": "bxa3",
+   "uci": "b2a3",
+   "line": "11. bxa3 Qa6 12. O-O h6 13. Bd2",
+   "why": "The opponent was threatening Bf8. bxa3 is the move that deals with it. After every opponent move, ask: what does it want?"
+  },
+  {
+   "fen": "r2q1rk1/pp3ppp/1pnpBn2/4p3/4P3/P2P1N1P/1PP2PP1/R1BQK2R b KQ - 0 10",
+   "answer": "fxe6",
+   "uci": "f7e6",
+   "line": "10...fxe6 11. O-O h6 12. Re1 Qe8",
+   "why": "The opponent was threatening Ba2. fxe6 is the move that deals with it. After every opponent move, ask: what does it want?"
+  }
+ ],
+ "HP": [
+  {
+   "fen": "2k4r/pp3pp1/2n5/2p3Pp/3p2q1/P2P3Q/1PP5/R4K2 b - - 1 28",
+   "answer": "Qxh3+",
+   "uci": "g4h3",
+   "line": "28...Qxh3+ 29. Kg1 Qg4+ 30. Kf2 Re8",
+   "why": "The queen on h3 had no defender, so it could be taken for free. Always check for loose pieces, yours and theirs."
+  },
+  {
+   "fen": "rnN2r2/pp4pp/4pk2/8/1b2Qq2/2P2P2/P1P3PP/1K1R3R w - - 3 19",
+   "answer": "Qxf4+",
+   "uci": "e4f4",
+   "line": "19. Qxf4+ Kg6 20. Qe4+ Kh6 21. cxb4",
+   "why": "The queen on f4 had no defender, so it could be taken for free. Always check for loose pieces, yours and theirs."
+  },
+  {
+   "fen": "rn1qr1k1/p4pPp/8/2pp4/8/2P2P2/P1bPB1PP/R1BQ1RK1 w - - 0 14",
+   "answer": "Qxc2",
+   "uci": "d1c2",
+   "line": "14. Qxc2 Rxe2 15. Qd3 Re6 16. Ba3",
+   "why": "The bishop on c2 had no defender, so it could be taken for free. Always check for loose pieces, yours and theirs."
+  },
+  {
+   "fen": "rnbqkb1r/p2ppppp/1p6/2nQ4/8/1P2P3/P1P2PPP/RNB1KBNR w KQkq - 0 6",
+   "answer": "Qxa8",
+   "uci": "d5a8",
+   "line": "6. Qxa8 Bb7 7. Qxa7 e5 8. Nd2",
+   "why": "The rook on a8 had no defender, so it could be taken for free. Always check for loose pieces, yours and theirs."
+  },
+  {
+   "fen": "3k2n1/1p2bp1r/1nrp3p/p2P4/2Q3q1/P6N/1PP2P2/R3K2R w KQ - 0 26",
+   "answer": "Qxg4",
+   "uci": "c4g4",
+   "line": "26. Qxg4 Nf6 27. Qf5 Rc5 28. O-O-O",
+   "why": "The queen on g4 had no defender, so it could be taken for free. Always check for loose pieces, yours and theirs."
+  },
+  {
+   "fen": "r1b2rk1/pp5p/3p2pQ/4p1q1/2P2p2/6NP/PP2BPP1/1R3RK1 w - - 0 19",
+   "answer": "Qxg5",
+   "uci": "h6g5",
+   "line": "19. Qxg5 fxg3 20. Qxg3 Bf5 21. Qa3",
+   "why": "The queen on g5 had no defender, so it could be taken for free. Always check for loose pieces, yours and theirs."
+  }
+ ],
+ "NC": [
+  {
+   "fen": "r1b1kbnr/1pp2ppp/2n1p1q1/3P2B1/p2P4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 3 8",
+   "answer": "dxc6",
+   "uci": "d5c6",
+   "line": "8. dxc6 a3 9. Bd2 axb2 10. Rb1",
+   "why": "You are already clearly ahead. dxc6 is the clean way to keep the advantage: 8. dxc6 a3 9. Bd2 axb2 10. Rb1."
+  },
+  {
+   "fen": "r5kr/p4pp1/1p6/2BR1p2/2Q3q1/7p/PPP2PPP/4R1K1 w - - 1 23",
+   "answer": "Qxg4",
+   "uci": "c4g4",
+   "line": "23. Qxg4 fxg4 24. Bd4 Kh7 25. Rh5+",
+   "why": "You are already clearly ahead. Qxg4 is the clean way to keep the advantage: 23. Qxg4 fxg4 24. Bd4 Kh7 25. Rh5+."
+  },
+  {
+   "fen": "rn1bk2r/pbRp2pp/4pp2/Q2P4/4n3/1p2BN2/PP2BPPP/4K2R w Kkq - 2 17",
+   "answer": "dxe6",
+   "uci": "d5e6",
+   "line": "17. dxe6 Nd6 18. O-O a6 19. Rd1",
+   "why": "You are already clearly ahead. dxe6 is the clean way to keep the advantage: 17. dxe6 Nd6 18. O-O a6 19. Rd1."
+  },
+  {
+   "fen": "rq2B1k1/3nb3/b4n1p/p7/NpP5/4p3/PP2Q1PP/4RRK1 w - - 0 23",
+   "answer": "Bxd7",
+   "uci": "e8d7",
+   "line": "23. Bxd7 Nxd7 24. Qxe3 Bxc4 25. Qxe7",
+   "why": "You are already clearly ahead. Bxd7 is the clean way to keep the advantage: 23. Bxd7 Nxd7 24. Qxe3 Bxc4 25. Qxe7."
+  },
+  {
+   "fen": "rn1qr1k1/p4pPp/8/2pp4/8/2PP1P2/P1b1B1PP/R1BQ1RK1 b - - 0 14",
+   "answer": "Bxd1",
+   "uci": "c2d1",
+   "line": "14...Bxd1 15. Bxd1 Qf6 16. Ba4 Rd8",
+   "why": "You are already clearly ahead. Bxd1 is the clean way to keep the advantage: 14...Bxd1 15. Bxd1 Qf6 16. Ba4 Rd8."
+  },
+  {
+   "fen": "r5k1/1pb2p2/2pr2pp/8/p2P1Bb1/P1NB2Q1/1P3PPP/R2R2K1 w - - 8 27",
+   "answer": "Bxd6",
+   "uci": "f4d6",
+   "line": "27. Bxd6 Bxd6 28. Qxg4 h5 29. Qe2",
+   "why": "You are already clearly ahead. Bxd6 is the clean way to keep the advantage: 27. Bxd6 Bxd6 28. Qxg4 h5 29. Qe2."
+  }
+ ]
+}
