@@ -12,6 +12,7 @@ import { drawImprove } from './improve.js';
 import { drawNotation } from './notation.js';
 import { loadConcepts, explainMistake, conceptHtml, wireFeedback } from './concepts.js';
 import { classify } from './themes.js';
+import { board3d } from './home3d.js';
 import { initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -89,11 +90,8 @@ function drawStart() {
   const st = store.getSettings();
   const has = S.games.length > 0;
   $('#start').innerHTML = `
-  <div class="hero"><h2>Learn from your own games</h2>
+  <div class="hero3"><div class="h3-text"><h2>Learn from your own games.</h2>
     <p>Connect your Lichess or Chess.com name, or upload PGN files. Chess Coach finds the moves that cost you the most, turns them into puzzles, and tracks whether you are improving.</p>
-    <div class="pills"><span>Free</span><span>No sign-up</span><span>Stockfish runs in your browser</span><span>Your games stay on your device</span></div></div>
-  ${store.persistent ? '' : '<div class="warnbox">This browser is blocking local storage (private window?). Everything works, but your results will be lost when you close the page. Use Privacy &amp; data &rarr; Download backup before leaving.</div>'}
-  <div class="grid">
     <div class="card"><h2>Connect your account</h2>
       <label for="liU">Lichess username</label><input type="text" id="liU" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(st.lichess || '')}" placeholder="e.g. DrNykterstein">
       <label for="ccU">Chess.com username</label><input type="text" id="ccU" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(st.chesscom || '')}" placeholder="e.g. hikaru">
@@ -105,6 +103,10 @@ function drawStart() {
       <div class="muted" style="margin-top:6px">Deeper is more accurate but slower. Standard takes about 20-60 seconds per game on a normal computer.</div>
       <div class="row" style="margin-top:12px"><button class="btn" id="goNet">Fetch and analyse</button></div>
       <div class="muted">Only the username you type is sent, directly to Lichess / Chess.com, to fetch your public games.</div></div>
+    <div class="pills"><span>Free</span><span>No sign-up</span><span>Stockfish runs in your browser</span><span>Your games stay on your device</span></div></div>
+    <div class="h3-board">${board3d()}</div></div>
+  ${store.persistent ? '' : '<div class="warnbox">This browser is blocking local storage (private window?). Everything works, but your results will be lost when you close the page. Use Privacy &amp; data &rarr; Download backup before leaving.</div>'}
+  <div class="grid">
     <div class="card"><h2>Or upload PGN files</h2>
       <p class="muted" style="margin-top:0">Tournament games, ChessBase exports, or downloads from any site. A file may hold many games.</p>
       <input type="file" id="pgnF" accept=".pgn,.txt,text/plain" multiple>
