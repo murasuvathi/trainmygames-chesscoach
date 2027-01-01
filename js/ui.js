@@ -103,3 +103,29 @@ export function maybeWelcome({ hasGames, onStart }) {
   w.querySelector('#wLook').onclick = done;
   w.querySelector('#wGo').focus();
 }
+
+
+// ---- install as an app (PWA) ----
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+export function initInstall() {
+  const bar = document.getElementById('installBar'); if (!bar || standalone() || ls.get('cc_install', '') === 'no') return;
+  let ev = null;
+  const hide = (remember) => { bar.hidden = true; bar.innerHTML = ''; if (remember) ls.set('cc_install', 'no'); };
+  const show = (text, primary) => {
+    bar.innerHTML = `<div class="ib"><span class="ibt">${text}</span>${primary ? `<button class="btn" id="ibGo" type="button">${primary}</button>` : ''}<button class="btn g" id="ibNo" type="button">${primary ? 'Not now' : 'Got it'}</button></div>`;
+    bar.hidden = false;
+    document.getElementById('ibNo').onclick = () => hide(true);
+    const go = document.getElementById('ibGo'); if (go) go.onclick = async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) { /* ignored */ } ev = null; hide(false); };
+  };
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; show('<b>Install Chess Coach as an app.</b> It opens like any other app and keeps working without internet.', 'Install'); });
+  window.addEventListener('appinstalled', () => hide(false));
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) show('<b>Install on this device.</b> Tap the Share button, then <b>Add to Home Screen</b>. It then opens like an app and works offline.', '');
+}
+export function showUpdate() {
+  if (document.getElementById('updToast')) return;
+  const t = document.createElement('div'); t.id = 'updToast'; t.setAttribute('role', 'status');
+  t.innerHTML = '<span>A new version of Chess Coach is ready.</span><button class="btn" type="button">Reload</button><button class="btn g" type="button">Later</button>';
+  const [re, later] = t.querySelectorAll('button'); re.onclick = () => location.reload(); later.onclick = () => t.remove();
+  document.body.appendChild(t);
+}

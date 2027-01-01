@@ -5,8 +5,8 @@
  "start_url": "./#today",
  "scope": "./",
  "display": "standalone",
- "background_color": "#14221a",
- "theme_color": "#14221a",
+ "background_color": "#1b1f22",
+ "theme_color": "#1b1f22",
  "icons": [
   {
    "src": "icons/icon-192.png",
@@ -25,6 +25,48 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "id": "./",
+ "lang": "en",
+ "orientation": "any",
+ "categories": [
+  "education",
+  "games"
+ ],
+ "shortcuts": [
+  {
+   "name": "Today",
+   "short_name": "Today",
+   "url": "./#today",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Practice puzzles",
+   "short_name": "Puzzles",
+   "url": "./#puzzles",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "My games",
+   "short_name": "Games",
+   "url": "./#games",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }

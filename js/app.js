@@ -13,7 +13,7 @@ import { drawNotation } from './notation.js';
 import { loadConcepts, explainMistake, conceptHtml, wireFeedback } from './concepts.js';
 import { classify } from './themes.js';
 import { board3d } from './home3d.js';
-import { initTheme, initNav, maybeWelcome, play } from './ui.js';
+import { initInstall, showUpdate, initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const TABS = ['start', 'notation', 'today', 'games', 'improve', 'puzzles', 'openings', 'endgame', 'progress', 'privacy'];
@@ -70,6 +70,7 @@ function show(t) {
 }
 document.querySelectorAll('#nav button[data-t]').forEach((b) => { b.onclick = () => show(b.dataset.t); });
 initTheme();
+initInstall();
 let markNav = initNav((t) => show(t));
 
 async function reload() {
@@ -524,6 +525,8 @@ show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.games.l
 maybeWelcome({ hasGames: S.games.length > 0, onStart: () => { show('start'); const i = document.querySelector('#start input'); if (i) i.focus(); } });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const had = !!navigator.serviceWorker.controller;   // an update is a new worker taking over a page that already had one
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) showUpdate(); });
   const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});
   if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
 }
