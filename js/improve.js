@@ -63,7 +63,7 @@ export async function drawImprove(ctx) {
     <div class="seg" style="margin-left:auto"><button data-w="all" class="${S.impWin === 'recent' ? '' : 'on'}">All games</button><button data-w="recent" class="${S.impWin === 'recent' ? 'on' : ''}">Last 20 games</button></div></div>
     <p class="muted" style="margin:6px 0 0">Your mistakes grouped by type, biggest first. Pick one to see the idea behind it and practise it.</p></div>
     ${areas.length ? `<div class="card"><h3 style="margin:0 0 8px">Your focus now</h3><div class="areas">${top.map((a, i) => row(a, i, true)).join('')}</div></div>
-    ${rest.length ? `<div class="card"><h3 style="margin:0 0 8px">Other areas</h3><div class="areas">${rest.map((a, i) => row(a, i + 3)).join('')}</div></div>` : ''}`
+    ${rest.length ? `<div class="card"><details class="more"><summary>Other areas (${rest.length})</summary><div class="areas">${rest.map((a, i) => row(a, i + 3)).join('')}</div></details></div>` : ''}`
     : '<div class="card"><div class="okmsg">No repeated mistake types found in these games. Nice!</div></div>'}
     <div class="card"><h3 style="margin:0 0 6px">Learn any idea</h3><p class="muted" style="margin:0 0 8px">These are not in your games right now, but are worth knowing.</p>
     <div class="row">${none.map((c) => `<button class="btn l" data-a="${c}" type="button">${esc(con[c].name)}</button>`).join('')}</div></div>`;

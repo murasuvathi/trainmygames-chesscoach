@@ -90,19 +90,17 @@ export function drawNotation(ctx) {
   box.innerHTML = `<div class="card"><h2>Add a game from a scoresheet</h2>
     <p class="muted" style="margin:4px 0 0">Type the moves while you look at your scoresheet. Chess Coach checks every move against the rules, helps you fix the ones it cannot read, and then analyses the game like any other: mistakes, puzzles, areas to improve and progress all include it. Nothing leaves your device.</p></div>
   <div class="ntgrid">
-   <div class="card" id="ntSheet"><h3 style="margin:0 0 6px">1. Load a file (optional)</h3>
-     <p class="muted" style="margin:0 0 8px;font-size:14px">Have the moves as a <b>.pgn</b> or <b>.txt</b> file? Load it here. Otherwise skip this step and type them, or play them on the board below.</p>
-     <div class="row"><label class="btn l" for="ntImg" style="cursor:pointer">Load .pgn or .txt file</label><input type="file" id="ntImg" accept=".pgn,.txt,text/plain" aria-label="Load a PGN or text file" style="position:absolute;opacity:0;width:1px;height:1px"></div>
-     <div id="ntScanMsg" class="muted" role="status" style="margin:6px 0"></div></div>
-   <div class="card"><h3 style="margin:0 0 6px">2. Type the moves</h3>
+   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">1. Type the moves</h3><span><label class="btn l sm" for="ntImg" style="cursor:pointer">Load .pgn / .txt</label><input type="file" id="ntImg" accept=".pgn,.txt,text/plain" aria-label="Load a PGN or text file" style="position:absolute;opacity:0;width:1px;height:1px"></span></div>
+     <div id="ntScanMsg" class="muted" role="status" style="margin:0 0 6px"></div>
      <textarea id="ntText" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Moves" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...&#10;Any of these work: numbered or not, one move per line, O-O or 0-0, Nf3 or Ngf3.">${esc(keep.text)}</textarea>
      <div id="ntStatus" role="status" aria-live="polite"></div><div id="ntFix"></div></div>
-  </div>
-  <div class="ntgrid"><div class="card"><h3 style="margin:0 0 6px">Check the position</h3><div class="trainer"><div class="board" id="ntBoard" data-nomv="1"></div><div class="panel"><div class="msg" id="ntMsg" role="status" aria-live="polite"></div>
+  <div class="card"><h3 style="margin:0 0 6px">Check the position</h3><div class="trainer"><div class="board" id="ntBoard" data-nomv="1"></div><div class="panel"><div class="msg" id="ntMsg" role="status" aria-live="polite"></div>
       <div class="row"><button class="btn g" data-n="start" type="button" aria-label="First position">&#9198;</button><button class="btn g" data-n="-1" type="button" aria-label="Previous move">&larr;</button><button class="btn g" data-n="1" type="button" aria-label="Next move">&rarr;</button><button class="btn g" data-n="end" type="button" aria-label="Last position">&#9197;</button><button class="btn l" id="ntUndo" type="button">Undo last move</button></div>
       <p class="muted" style="font-size:13px;margin:6px 0 0">Tip: at the last position you can simply <b>play the next move from the sheet on this board</b> (tap a piece, then its square, or drag it). It is added to the moves for you, and only legal moves are possible.</p>
       <div class="mvlist" id="ntMoves" style="margin-top:8px"></div></div></div></div>
-   <div class="card"><h3 style="margin:0 0 6px">3. Game details</h3>
+  </div>
+  <div class="ntgrid one">
+   <div class="card"><h3 style="margin:0 0 6px">2. Game details</h3>
      <div class="ntform">
       <label>Your name<input id="ntName" value="${esc(keep.name)}" placeholder="as you like, e.g. Nimalan" autocomplete="off"></label>
       <label>You played<select id="ntColor"><option ${keep.color === 'White' ? 'selected' : ''}>White</option><option ${keep.color === 'Black' ? 'selected' : ''}>Black</option></select></label>

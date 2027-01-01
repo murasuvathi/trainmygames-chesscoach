@@ -91,13 +91,13 @@ export async function drawToday(ctx) {
     <div class="row"><button class="btn big" id="tdStart" type="button">${firstRun ? 'Start my first puzzle' : todayN >= goal ? 'Keep practising' : "Start today's training"}</button>${streak ? `<span class="streak" title="Days in a row with training">&#128293; ${streak} day streak</span>` : '<span class="muted">Train today to start a streak.</span>'}</div></div></div>`;
   const tiles = firstRun ? '' : `<div class="stats"><div class="tile"><b>${nLines}</b><span>Opening lines trained</span></div><div class="tile"><b>${nPz}</b><span>Puzzles solved</span></div><div class="tile"><b>${nEg}</b><span>Endgame positions done</span></div><div class="tile"><b>${streak}</b><span>Day streak</span></div></div>`;
   box.innerHTML = hero + tiles + `
-   <div class="grid">
+   <div class="tdgrid">
    <div class="card"><h2>Today's plan <span class="muted">about 30 minutes</span></h2>${steps.join('')}</div>
-   <div class="card"><h2>Your last ${recent.length} games</h2><div class="chips"><span class="chip w">${res.W} won</span><span class="chip l">${res.L} lost</span><span class="chip">${res.D} drawn</span></div>
+   <div class="stack"><div class="card"><h2>Your last ${recent.length} games</h2><div class="chips"><span class="chip w">${res.W} won</span><span class="chip l">${res.L} lost</span><span class="chip">${res.D} drawn</span></div>
      <div class="muted" style="margin:8px 0">Latest game: ${esc(lastDate)}</div>
      ${focus.length ? `<div class="note"><b>Focus:</b> ${focus.map(([k, v]) => `${esc(CODE_NAMES[k] || k)} (${v}x)`).join(', ')}</div>` : '<div class="okmsg">No repeated mistake type yet.</div>'}
      <div class="row"><button class="btn l" data-go="games">All games</button><button class="btn l" data-go="progress">Progress report</button></div></div>
-   <div class="card"><h2>Weekly targets</h2><p class="muted" style="margin:0 0 6px">Small goals to aim for: your number, then the goal.</p><table>${tg.map((t) => `<tr><td>${esc(t[0])}</td><td><b>${esc(t[2])}</b></td><td class="muted">goal: ${esc(t[1])}</td><td>${t[3] == null ? '' : t[3] ? '<span class="tag ok">on target</span>' : '<span class="tag fix">to improve</span>'}</td></tr>`).join('')}</table></div>
+   <div class="card"><h2>Weekly targets</h2><p class="muted" style="margin:0 0 6px">Small goals to aim for: your number, then the goal.</p><table>${tg.map((t) => `<tr><td>${esc(t[0])}</td><td><b>${esc(t[2])}</b></td><td class="muted">goal: ${esc(t[1])}</td><td>${t[3] == null ? '' : t[3] ? '<span class="tag ok">on target</span>' : '<span class="tag fix">to improve</span>'}</td></tr>`).join('')}</table></div></div>
    </div>`;
   box.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => ctx.show(b.dataset.go); });
   const ts = box.querySelector('#tdStart'); if (ts) ts.onclick = () => { const b = box.querySelector('.plan:not(.done) button') || box.querySelector('.plan button'); if (b) b.click(); };

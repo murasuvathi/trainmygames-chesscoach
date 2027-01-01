@@ -79,7 +79,7 @@ async function reload() {
   const saved = store.getSettings().who;
   if (!keys.includes(S.who)) S.who = keys.includes(saved) ? saved : (keys[0] || '');
   const sel = $('#who');
-  sel.innerHTML = keys.map((k) => `<option value="${esc(k)}" ${k === S.who ? 'selected' : ''}>${esc(label(k))} (${S.games.filter((g) => key(g) === k).length})</option>`).join('');
+  sel.innerHTML = keys.map((k) => `<option value="${esc(k)}" ${k === S.who ? 'selected' : ''}>${esc(label(k).replace(/^(Lichess|Chess\.com|PGN): /, ''))} (${S.games.filter((g) => key(g) === k).length})</option>`).join('');
   $('#whoWrap').hidden = keys.length < 1;
 }
 $('#who').onchange = (e) => { S.who = e.target.value; store.saveSettings({ who: S.who }); S.review = null; show(S.tab); };

@@ -147,3 +147,20 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--acc)}
 @media (max-width:860px){.ntgrid{grid-template-columns:minmax(0,1fr)}.ntgrid .board{--bs:min(82vw,520px)}}
 
 [hidden]{display:none!important}
+
+/* v3 polish */
+input[type=file]::file-selector-button{font:inherit;font-weight:700;color:var(--acc);background:#e2f3e9;border:0;border-radius:8px;padding:8px 14px;margin-right:10px;cursor:pointer}
+input[type=file]::file-selector-button:hover{filter:brightness(.96)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.ntgrid.one{grid-template-columns:1fr}.ntgrid.one .ntform{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:860px){.ntgrid.one .ntform{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tdgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.tdgrid .stack{display:grid;gap:16px}.tdgrid .card{margin:0}
+@media (max-width:860px){.tdgrid{grid-template-columns:minmax(0,1fr)}}
+details.more>summary{cursor:pointer;list-style:none;font-weight:700;font-size:16px;padding:2px 0}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:" \25BE";color:var(--acc)}
+details.more[open]>summary::after{content:" \25B4"}
+details.more .areas{margin-top:10px}
+@media (max-width:600px){.who select{font-size:13px}}
+.ntgrid:not(.one){align-items:start}
