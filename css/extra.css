@@ -208,3 +208,17 @@ details.more .areas{margin-top:10px}
 .b3-pc img{display:block;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
 @media (max-width:900px){.hero3{grid-template-columns:1fr}.h3-text>h2{font-size:36px}.b3-box{--k:.66;overflow:hidden}.h3-board{order:-1}}
 @media (max-width:520px){.h3-text>h2{font-size:30px}.b3-box{--k:.5}}
+
+/* ---- skill ladder ---- */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.rung{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);border-top:4px solid var(--rc);color:var(--ink)}
+.rung:hover{filter:brightness(1.12)}.rung:focus-visible{outline:3px solid #f5a524;outline-offset:2px}
+.rung[disabled]{cursor:default;filter:none}
+.rpc{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--rc) 22%,var(--card));margin-bottom:4px}
+.rung b{font-size:16px}.rung .rd{font-size:12.5px;line-height:1.35;min-height:34px}
+.rung .track{width:100%;height:7px;margin-top:6px;flex:none;min-width:0}.rung .fill{background:var(--rc)}
+.rs{font-size:12px;color:var(--mut)}
+.rt{margin-top:4px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--card);color:var(--mut)}
+.rung.ok .rt{background:var(--acc2);color:var(--acc)}.rung.now{box-shadow:0 0 0 2px var(--rc)}.rung.now .rt{background:var(--rc);color:#111}
+.nextup{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.nu-t{font-size:19px;font-weight:700;margin:2px 0}

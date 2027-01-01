@@ -35,6 +35,35 @@ function areasOf(games, con) {
   return Object.values(a).sort((x, y) => y.loss - x.loss);
 }
 
+
+// ---- Skill ladder: six stages named after the pieces, filled in by the practice puzzles the player has solved ----
+const STAGES = [
+  { k: 'Basics', p: 'wP', c: '#3fbf85', d: 'Checks, captures and loose pieces', codes: ['MC', 'HP', 'OM', 'OP', 'QE'] },
+  { k: 'Tactics', p: 'wN', c: '#4c8dff', d: 'Forks, pins, sacrifices and mates', codes: ['FK', 'PS', 'DA', 'SC', 'MM'] },
+  { k: 'Strategy', p: 'wB', c: '#8b6cf6', d: 'Trades, pawns and a good plan', codes: ['TR', 'PW', 'PL', 'IN'] },
+  { k: 'Defence', p: 'wR', c: '#f5a524', d: 'Keep the king and pieces safe', codes: ['KS', 'BR', 'AM'] },
+  { k: 'Converting', p: 'wQ', c: '#ef5d4a', d: 'Turn a won position into a win', codes: ['NC', 'XT'] },
+  { k: 'Endgames', p: 'wK', c: '#a9b4c8', d: 'Technique with few pieces', codes: ['EG'] }];
+function ladderHtml(ctx, con) {
+  const prog = (id) => ctx.S.puzzleProg.get(id);
+  const st = STAGES.map((s) => {
+    const sets = [...new Set(s.codes.filter((c) => con[c]).map((c) => pzCode(con, c)))];
+    let total = 0, done = 0, next = null;
+    sets.forEach((pc) => { const pz = (con[pc] && con[pc].puzzles) || []; pz.forEach((_, j) => { total++; if (ever(prog(`cp:${pc}:${j}`))) done++; else if (!next) next = pc; }); });
+    return { ...s, total, done, next, pct: total ? Math.round(100 * done / total) : 0 };
+  }).filter((s) => s.total);
+  if (!st.length) return '';
+  const cur = st.find((s) => s.done < s.total);
+  const label = (s) => (s.done === s.total ? ['Complete', 'ok'] : s === cur ? [s.done ? 'In progress' : 'Up next', 'now'] : ['Later', '']);
+  const complete = st.filter((s) => s.done === s.total).length;
+  return `<div class="card"><div class="row"><h2 style="margin:0">Your skill ladder</h2><span class="muted" style="margin-left:auto">${complete} of ${st.length} stages complete</span></div>
+    <p class="muted" style="margin:6px 0 12px">${st.length} stages, named after the pieces. Solve the practice puzzles in a stage to fill it in.</p>
+    <div class="ladder">${st.map((s) => { const [t, cl] = label(s); return `<button class="rung ${cl}" type="button" style="--rc:${s.c}" ${s.next ? `data-a="${s.next}"` : 'disabled'}>
+      <span class="rpc"><img src="pieces/${s.p}.svg" width="44" height="44" alt="" draggable="false"></span><b>${s.k}</b><span class="muted rd">${s.d}</span>
+      <span class="track"><span class="fill" style="width:${s.pct}%"></span></span><span class="rs">${s.done} of ${s.total} puzzles</span><span class="rt">${t}</span></button>`; }).join('')}</div>
+    ${cur ? `<div class="nextup"><div><div class="muted">Next up in ${cur.k}</div><div class="nu-t">${esc(con[cur.next].name)}</div><div class="muted">${esc(con[cur.next].tag)}</div></div><button class="btn" data-a="${cur.next}" type="button">Continue</button></div>` : '<div class="okmsg" style="margin-top:12px">Every stage is complete. Well done!</div>'}</div>`;
+}
+
 export async function drawImprove(ctx) {
   const { S, $ } = ctx, box = $('#improve');
   let con;
@@ -59,7 +88,7 @@ export async function drawImprove(ctx) {
   };
   const top = areas.slice(0, 3), rest = areas.slice(3);
   const none = ORDER.filter((c) => con[c] && !areas.some((a) => a.code === c));
-  box.innerHTML = `<div class="card"><div class="row"><h2 style="margin:0">Areas to improve</h2>
+  box.innerHTML = ladderHtml(ctx, con) + `<div class="card"><div class="row"><h2 style="margin:0">Areas to improve</h2>
     <div class="seg" style="margin-left:auto"><button data-w="all" class="${S.impWin === 'recent' ? '' : 'on'}">All games</button><button data-w="recent" class="${S.impWin === 'recent' ? 'on' : ''}">Last 20 games</button></div></div>
     <p class="muted" style="margin:6px 0 0">Your mistakes grouped by type, biggest first. Pick one to see the idea behind it and practise it.</p></div>
     ${areas.length ? `<div class="card"><h3 style="margin:0 0 8px">Your focus now</h3><div class="areas">${top.map((a, i) => row(a, i, true)).join('')}</div></div>
