@@ -106,6 +106,8 @@ function drawStart() {
     <div class="pills"><span>Free</span><span>No sign-up</span><span>Stockfish runs in your browser</span><span>Your games stay on your device</span></div></div>
     <div class="h3-board">${board3d()}</div></div>
   ${store.persistent ? '' : '<div class="warnbox">This browser is blocking local storage (private window?). Everything works, but your results will be lost when you close the page. Use Privacy &amp; data &rarr; Download backup before leaving.</div>'}
+  <h2 class="how-h">How it works</h2>
+  <div class="how">${[['wN', 'Find your mistakes', 'Stockfish checks every move in your browser and marks the ones that cost you most.'], ['wR', 'Practise them', 'Your own mistakes become puzzles, grouped by the idea you missed.'], ['wQ', 'Watch yourself improve', 'Weekly targets and a progress report show whether it is working.']].map(([k, t, d]) => `<div class="card hw"><span class="hw-ic"><img src="pieces/${k}.svg" width="52" height="52" alt="" draggable="false"></span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
   <div class="grid">
     <div class="card"><h2>Or upload PGN files</h2>
       <p class="muted" style="margin-top:0">Tournament games, ChessBase exports, or downloads from any site. A file may hold many games.</p>
