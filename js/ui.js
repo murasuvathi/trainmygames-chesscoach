@@ -45,7 +45,7 @@ const MODES = ['auto', 'light', 'dark'], ICON = {
 function applyTheme(m) {
   if (m === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = m;
   const b = document.getElementById('btnTheme'); if (b) { b.innerHTML = ICON[m]; b.title = LABEL[m] + ' (click to change)'; b.setAttribute('aria-label', LABEL[m]); }
-  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = '#1b1f22';
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = '#0b1220';
 }
 export function initTheme() {
   let m = ls.get('cc_theme', 'auto'); if (!MODES.includes(m)) m = 'auto'; applyTheme(m);
