@@ -61,7 +61,7 @@ const MORE = [['progress', '\u2197', 'Progress', 'Your report and trends'], ['pr
 export function initNav(show) {
   const bn = document.getElementById('bnav'), sh = document.getElementById('sheet'), bg = document.getElementById('sheetBg'), top = document.getElementById('nav');
   if (!bn || !sh) return () => {};
-  bn.innerHTML = '<button data-t="start"><span class="i">\u2302</span>Start</button><button data-t="today"><span class="i">\u2600</span>Today</button><button data-t="games"><span class="i">\u265F</span>Games</button><button data-s="practice"><span class="i">\u2726</span>Practice</button><button data-s="more"><span class="i">\u22EF</span>More</button>';
+  bn.innerHTML = '<button data-t="start"><span class="i">\u2302</span>Home</button><button data-t="today"><span class="i">\u2600</span>Today</button><button data-t="games"><span class="i">\u265F</span>Games</button><button data-s="practice"><span class="i">\u2726</span>Practice</button><button data-s="more"><span class="i">\u22EF</span>More</button>';
   let openFor = null;
   const close = () => { sh.classList.remove('open'); bg.classList.remove('open'); sh.style.left = sh.style.top = sh.style.right = sh.style.bottom = ''; openFor = null; document.querySelectorAll('#nav [data-m]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
   const open = (which, anchor) => {

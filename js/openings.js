@@ -144,7 +144,7 @@ export async function drawOpenings(ctx) {
   const games = ctx.myGames();
   S.nav = null;
   const usable = games.filter(standardGame);
-  if (!usable.length) { box.innerHTML = '<div class="card"><h2>Openings</h2><p class="muted">The opening trainer is built from your own games. Analyse some games on the Start tab first.</p></div>'; return; }
+  if (!usable.length) { box.innerHTML = '<div class="card"><h2>Openings</h2><p class="muted">The opening trainer is built from your own games. Analyse some games on the Home tab first.</p></div>'; return; }
   const rep = await ctx.store.getMeta('rep:' + S.who);
   const job = ctx.job.rep;
   if (job && !job.done) { box.innerHTML = `<div class="card job"><h2>Building your repertoire...</h2><div>${esc(job.text)}</div><div class="bar"><i style="width:${job.pct || 5}%"></i></div><div class="row"><button class="btn g" id="repCancel">Cancel</button></div></div>`; $('#repCancel').onclick = () => job.abort.abort(); return; }

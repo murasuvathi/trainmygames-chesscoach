@@ -218,7 +218,7 @@ function drawGames() {
   const box = $('#games');
   if (S.review) { drawReview(); return; }
   const all = myGames().sort(sortGames);
-  if (!all.length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Go to <b>Start</b> to connect an account or upload a PGN.</p><button class="btn" onclick="location.hash=\'start\'">Go to Start</button></div>'; return; }
+  if (!all.length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Go to <b>Home</b> to connect an account or upload a PGN.</p><button class="btn" onclick="location.hash=\'start\'">Go to Home</button></div>'; return; }
   const F = S.gf || (S.gf = { res: '', col: '', q: '', sort: 'date', dir: -1 });
   let gs = all.filter((g) => (!F.res || g.result === F.res) && (!F.col || g.color === F.col) && (!F.q || (g.opponent || '').toLowerCase().includes(F.q.toLowerCase())));
   const big = (g) => (g.mistakes || []).reduce((a, m) => (!a || m.loss > a.loss ? m : a), null);
@@ -310,7 +310,7 @@ async function loadPuzzles() {
   const list = th ? full.filter((x) => (x.codes || []).includes(th)) : full;
   S.pz = { all: list, full, q: [], i: 0, mode: S.pz ? S.pz.mode : 'due', tok: 0 };
   if (!list.length) {
-    box.innerHTML = `<div class="card"><h2>No puzzles yet</h2><p class="muted">${myGames().length ? 'No big mistakes (3+ win %) were found in your games - nice. Analyse more games to get puzzles.' : 'Puzzles are made from your own mistakes. Analyse some games on the Start tab first.'}</p></div>`;
+    box.innerHTML = `<div class="card"><h2>No puzzles yet</h2><p class="muted">${myGames().length ? 'No big mistakes (3+ win %) were found in your games - nice. Analyse more games to get puzzles.' : 'Puzzles are made from your own mistakes. Analyse some games on the Home tab first.'}</p></div>`;
     return;
   }
   setPzMode(S.pz.mode);
@@ -399,7 +399,7 @@ function hbars(items, fmt) {
 const patList = (list) => (list.length ? list.map((p) => `<div class="pat ${p.kind}"><span class="ic2">${p.kind === 'good' ? '&#10003;' : p.kind === 'warn' ? '!' : 'i'}</span><span>${esc(p.text)}</span></div>`).join('') : '<div class="muted">Nothing to report yet.</div>');
 async function drawProgress() {
   const box = $('#progress');
-  if (!myGames().length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Your progress report appears after you analyse some games on the Start tab. It compares your recent games with earlier ones.</p></div>'; return; }
+  if (!myGames().length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Your progress report appears after you analyse some games on the Home tab. It compares your recent games with earlier ones.</p></div>'; return; }
   const R = buildReport(myGames(), await store.allActivity(), S.prDays), prVs = S.prVs, days = R.days;
   const ctl = `<div class="card"><div class="row"><b>Compare the last</b><div class="seg">${[7, 14, 30].map((d) => `<button data-d="${d}" class="${days === d ? 'on' : ''}">${d} days</button>`).join('')}</div>
     <b>with</b><div class="seg"><button data-v="previous" class="${prVs === 'previous' ? 'on' : ''}">the ${days} days before</button><button data-v="baseline" class="${prVs === 'baseline' ? 'on' : ''}">your first 10 games</button></div></div></div>`;
