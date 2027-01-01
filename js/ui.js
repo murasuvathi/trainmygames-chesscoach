@@ -57,11 +57,11 @@ export function initTheme() {
 
 // ---- navigation: top bar on desktop (with two drop-down menus), bottom bar on phones ----
 const PRACTICE = [['improve', '\u2691', 'Areas to improve', 'Your mistake types, with ideas'], ['puzzles', '\u2726', 'Puzzles', 'From your own mistakes'], ['openings', '\u2654', 'Openings', 'Your repertoire'], ['endgame', '\u265A', 'Endgames', 'Course and themes']];
-const MORE = [['start', '\u2302', 'Start', 'Connect games or upload a PGN'], ['privacy', '\u2699', 'Privacy & data', 'Backup, restore, delete']];
+const MORE = [['progress', '\u2197', 'Progress', 'Your report and trends'], ['privacy', '\u2699', 'Privacy & data', 'Backup, restore, delete']];
 export function initNav(show) {
   const bn = document.getElementById('bnav'), sh = document.getElementById('sheet'), bg = document.getElementById('sheetBg'), top = document.getElementById('nav');
   if (!bn || !sh) return () => {};
-  bn.innerHTML = '<button data-t="today"><span class="i">\u2600</span>Today</button><button data-s="practice"><span class="i">\u2726</span>Practice</button><button data-t="games"><span class="i">\u265F</span>Games</button><button data-t="progress"><span class="i">\u2197</span>Progress</button><button data-s="more"><span class="i">\u22EF</span>More</button>';
+  bn.innerHTML = '<button data-t="start"><span class="i">\u2302</span>Start</button><button data-t="today"><span class="i">\u2600</span>Today</button><button data-t="games"><span class="i">\u265F</span>Games</button><button data-s="practice"><span class="i">\u2726</span>Practice</button><button data-s="more"><span class="i">\u22EF</span>More</button>';
   let openFor = null;
   const close = () => { sh.classList.remove('open'); bg.classList.remove('open'); sh.style.left = sh.style.top = sh.style.right = sh.style.bottom = ''; openFor = null; document.querySelectorAll('#nav [data-m]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
   const open = (which, anchor) => {
@@ -81,9 +81,9 @@ export function initNav(show) {
   if (top) top.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => toggle(b.dataset.m, b); });
   return (tab) => {
     close();
-    const grp = ['improve', 'puzzles', 'openings', 'endgame'].includes(tab) ? 'practice' : ['start', 'privacy'].includes(tab) ? 'more' : null;
+    const grp = ['improve', 'puzzles', 'openings', 'endgame'].includes(tab) ? 'practice' : ['progress', 'privacy'].includes(tab) ? 'more' : null;
     bn.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab || (!!grp && b.dataset.s === grp)));
-    if (top) top.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === grp && grp !== 'practice' || (b.dataset.m === 'practice' && ['puzzles', 'openings', 'endgame'].includes(tab))));
+    if (top) top.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === 'practice' && ['puzzles', 'openings', 'endgame'].includes(tab)));
   };
 }
 
