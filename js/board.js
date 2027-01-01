@@ -73,6 +73,8 @@ export class Board {
     el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Chess board. You can also type your move in the box below the board.');
     const f = document.createElement('form'); f.className = 'mvbox'; f.hidden = true;
     f.innerHTML = '<label>Type a move <input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Nf3" aria-label="Type your move, for example Nf3"></label><button class="btn l" type="submit">Play</button><span class="mvs" role="status" aria-live="polite"></span>';
+    // keep the board and its typed-move box together, so the box never pushes the side panel onto a new row
+    if (el.parentNode.classList.contains('trainer') || el.parentNode.classList.contains('ntgrid')) { const col = document.createElement('div'); col.className = 'bcol'; el.parentNode.insertBefore(col, el); col.appendChild(el); }
     el.insertAdjacentElement('afterend', f); this.form = f;
     f.onsubmit = (e) => {
       e.preventDefault(); if (!this.enabled) return;
