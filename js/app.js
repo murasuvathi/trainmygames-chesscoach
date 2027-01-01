@@ -32,8 +32,8 @@ const ctx = {
   S, $, store, show: (t) => show(t), getPool, record, myGames, sortGames, job: {},
   openReviewById: async (id) => { show('games'); await openReview(id); },
   openLine: async (id, mode) => { show('openings'); await openLineById(ctx, id, mode); },
-  openEndgameDay: async (d) => { show('endgame'); await openLesson(ctx, d); },
-  openEndgamePos: async (d, i) => { show('endgame'); await openPractice(ctx, d, i); },
+  openEndgameDay: async (d) => { S.egView = 'days'; show('endgame'); await openLesson(ctx, d); },
+  openEndgamePos: async (d, i) => { S.egView = 'days'; show('endgame'); await openPractice(ctx, d, i); },
 };
 
 // ---------------------------------------------------------------- tabs

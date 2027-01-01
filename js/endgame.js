@@ -69,20 +69,37 @@ export async function drawEndgame(ctx) {
   const pr = (id) => S.puzzleProg.get(id) || {};
   const doneN = (d) => d.practice.filter((p, i) => ever(pr(`eg:${d.day}:${i}`))).length;
   const studied = (d) => ever(pr(`egl:${d.day}`));
-  const themes = [...new Set(days.flatMap((d) => d.lessons.map((l) => l.theme || 'Other')))];
-  const th = S.egTheme && themes.includes(S.egTheme) ? S.egTheme : 'All';
-  const rows = days.flatMap((d) => d.lessons.map((l, li) => ({ d, l, li }))).filter((r) => th === 'All' || (r.l.theme || 'Other') === th);
-  const nextPos = (d) => { const k = d.practice.findIndex((p, i) => !ever(pr(`eg:${d.day}:${i}`))); return k < 0 ? 0 : k; };
-  const showDays = days.filter((d) => th === 'All' || d.lessons.some((l) => (l.theme || 'Other') === th));
-  box.innerHTML = `<div class="card"><h2>Endgame course</h2><p class="muted" style="margin:0">${days.length} short days, from basic checkmates to pawn, rook, bishop and queen endings. Each day: a narrated lesson, then practice positions you play on the board. Work in order, or pick any theme from the index below.</p></div>
-   <div class="card pad"><h2>Index: all lessons by theme</h2>
-    <div class="seg" id="egThemes" style="flex-wrap:wrap">${['All', ...themes].map((t) => `<button data-th="${esc(t)}" class="${t === th ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
-    <table style="margin-top:10px"><tr><th>Lesson</th><th class="hm">Theme</th><th class="hm">Day</th><th>Done</th><th></th></tr>${rows.map((r) => `<tr><td><b>${esc(r.l.title)}</b></td><td class="hm">${esc(r.l.theme || 'Other')}</td><td class="hm">${r.d.day}</td><td>${doneN(r.d)} / ${r.d.practice.length}</td><td class="acts"><button class="btn l" data-lesson="${r.d.day}" data-ln="${r.li}">Lesson</button> <button class="btn" data-day="${r.d.day}" data-i="${nextPos(r.d)}">Practise</button></td></tr>`).join('')}</table></div>` +
-    showDays.map((d) => `<div class="card pad"><h2>Day ${d.day}: ${esc(d.title)} ${studied(d) ? '<span class="tag ok">lesson done</span>' : ''}</h2>
-     <div class="muted">${d.lessons.map((l) => esc(l.title)).join(' &middot; ')}</div>
-     <div class="row" style="margin:10px 0"><button class="btn" data-lesson="${d.day}">&#9654; ${studied(d) ? 'Replay lesson' : 'Study lesson'}</button><span class="tag">${doneN(d)} / ${d.practice.length} positions done</span></div>
-     <table>${d.practice.map((p, i) => `<tr><td>${i + 1}.</td><td>${esc(p.q)}</td><td>${ever(pr(`eg:${d.day}:${i}`)) ? '<span class="tag ok">done</span>' : ''}</td><td><button class="btn l" data-day="${d.day}" data-i="${i}">Practice</button></td></tr>`).join('')}</table></div>`).join('');
-  box.querySelectorAll('#egThemes button').forEach((b) => { b.onclick = () => { S.egTheme = b.dataset.th; drawEndgame(ctx); }; });
+  const view = S.egView === 'themes' ? 'themes' : 'days';
+  const tabs = `<div class="seg" id="egView"><button data-v="days" class="${view === 'days' ? 'on' : ''}">Daily course</button><button data-v="themes" class="${view === 'themes' ? 'on' : ''}">Practise by theme</button></div>`;
+  if (view === 'days') {
+    box.innerHTML = `<div class="card"><h2>Endgame course</h2><p class="muted" style="margin:0 0 10px">${days.length} short days, from basic checkmates to pawn, rook, bishop and queen endings. Each day: a narrated lesson, then practice positions you play on the board. Work in order - Today suggests the next day.</p>${tabs}</div>` +
+      days.map((d) => `<div class="card pad"><h2>Day ${d.day}: ${esc(d.title)} ${studied(d) ? '<span class="tag ok">lesson done</span>' : ''}</h2>
+       <div class="muted">${d.lessons.map((l) => esc(l.title)).join(' &middot; ')}</div>
+       <div class="row" style="margin:10px 0"><button class="btn" data-lesson="${d.day}">&#9654; ${studied(d) ? 'Replay lesson' : 'Study lesson'}</button><span class="tag">${doneN(d)} / ${d.practice.length} positions done</span></div>
+       <table>${d.practice.map((p, i) => `<tr><td>${i + 1}.</td><td>${esc(p.q)}</td><td>${ever(pr(`eg:${d.day}:${i}`)) ? '<span class="tag ok">done</span>' : ''}</td><td><button class="btn l" data-day="${d.day}" data-i="${i}">Practice</button></td></tr>`).join('')}</table></div>`).join('');
+  } else {
+    const themes = [...new Set(days.flatMap((d) => d.lessons.map((l) => l.theme || 'Other')))];
+    const inTheme = (t) => ({
+      lessons: days.flatMap((d) => d.lessons.map((l, li) => ({ d, l, li }))).filter((r) => (r.l.theme || 'Other') === t),
+      pos: days.filter((d) => d.lessons.some((l) => (l.theme || 'Other') === t)).flatMap((d) => d.practice.map((p, i) => ({ d, p, i }))),
+    });
+    const sel = S.egTheme && themes.includes(S.egTheme) ? S.egTheme : null;
+    const cards = themes.map((t) => { const x = inTheme(t), dn = x.pos.filter((r) => ever(pr(`eg:${r.d.day}:${r.i}`))).length;
+      return `<button class="themebox ${t === sel ? 'on' : ''}" data-th="${esc(t)}"><b>${esc(t)}</b><span>${x.lessons.length} lesson${x.lessons.length === 1 ? '' : 's'} &middot; ${x.pos.length} positions</span><span class="muted">${dn} / ${x.pos.length} done</span></button>`; }).join('');
+    let detail = '<div class="card pad muted">Pick a theme to see its lessons and practice positions.</div>';
+    if (sel) {
+      const x = inTheme(sel), nx = x.pos.find((r) => !ever(pr(`eg:${r.d.day}:${r.i}`))) || x.pos[0];
+      detail = `<div class="card pad"><h2>${esc(sel)}</h2>
+       <div class="row" style="margin-bottom:10px">${nx ? `<button class="btn" data-day="${nx.d.day}" data-i="${nx.i}">Practise next position</button>` : ''}</div>
+       <h3 style="margin:8px 0 4px">Lessons</h3>
+       <table>${x.lessons.map((r) => `<tr><td><b>${esc(r.l.title)}</b></td><td class="muted">Day ${r.d.day}</td><td><button class="btn l" data-lesson="${r.d.day}" data-ln="${r.li}">Lesson</button></td></tr>`).join('')}</table>
+       <h3 style="margin:14px 0 4px">Practice positions</h3>
+       <table>${x.pos.map((r) => `<tr><td>${esc(r.p.q)}</td><td>${ever(pr(`eg:${r.d.day}:${r.i}`)) ? '<span class="tag ok">done</span>' : ''}</td><td><button class="btn l" data-day="${r.d.day}" data-i="${r.i}">Practice</button></td></tr>`).join('')}</table></div>`;
+    }
+    box.innerHTML = `<div class="card"><h2>Endgame themes</h2><p class="muted" style="margin:0 0 10px">Want more practice on one kind of ending? Pick a theme, study its lessons and play its positions in any order.</p>${tabs}</div><div class="themes">${cards}</div>${detail}`;
+    box.querySelectorAll('[data-th]').forEach((b) => { b.onclick = () => { S.egTheme = S.egTheme === b.dataset.th ? null : b.dataset.th; drawEndgame(ctx); }; });
+  }
+  box.querySelectorAll('#egView button').forEach((b) => { b.onclick = () => { S.egView = b.dataset.v; drawEndgame(ctx); }; });
   box.querySelectorAll('[data-lesson]').forEach((b) => { b.onclick = () => lesson(ctx, days, +b.dataset.lesson, b.dataset.ln == null ? null : +b.dataset.ln); });
   box.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => practice(ctx, days, +b.dataset.day, +b.dataset.i); });
 }
