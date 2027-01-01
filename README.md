@@ -15,6 +15,7 @@ Test locally: `python3 -m http.server 8000` in this folder, then open http://loc
 ## Licences
 * Stockfish is GPL-3.0 (`vendor/stockfish/COPYING-GPL-3.0.txt`). If you host this site you are distributing Stockfish, so keep the licence file, the footer credit and a source link (https://github.com/official-stockfish/Stockfish). If you change the Stockfish files, publish your changes.
 * chess.js is BSD-2-Clause (`vendor/chess/LICENSE`).
+* Tesseract.js (photo reading on the scoresheet page) is Apache-2.0 (`vendor/tesseract/LICENSE-tesseract.js.txt`); the Tesseract core and English data are also Apache-2.0.
 * The app code itself (`js/`, `css/`, `index.html`) is yours to license as you like.
 
 ## Notes
@@ -52,3 +53,5 @@ Not included from the private trainer: the nightly scheduled review, PIN login a
 
 ## Add a game from a scoresheet
 Home → "Played over the board?" (or Games → "+ Add game from scoresheet"). Type or paste the moves in any common style (with/without move numbers, `0-0`, lowercase pieces, comments). Illegal or unclear moves are pinpointed with one-click fixes, a board preview steps through the game, and a PGN is built. "Analyse & add" sends it through the normal pipeline, so it appears in Games, Puzzles, Improve and Progress. A photo of the scoresheet can be shown beside the text as a reference (it is not read automatically or stored).
+
+The scoresheet page also takes an **upload**: a photo (read on-device with Tesseract OCR, then every word is checked against the rules and look-alike characters such as 5/S or 1/l are corrected when only one legal move fits) or a .pgn/.txt file (headers fill in opponent, date and result). Messy handwriting is often misread, so the result always lands in the editable box with red-marked problem moves and one-click fixes.
