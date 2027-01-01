@@ -9,12 +9,13 @@ import { drawEndgame, openLesson, openPractice } from './endgame.js';
 import { drawOpenings, openLineById } from './openings.js';
 import { drawToday } from './today.js';
 import { drawImprove } from './improve.js';
+import { drawNotation } from './notation.js';
 import { loadConcepts, explainMistake, conceptHtml, wireFeedback } from './concepts.js';
 import { classify } from './themes.js';
 import { initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const TABS = ['start', 'today', 'games', 'improve', 'puzzles', 'openings', 'endgame', 'progress', 'privacy'];
+const TABS = ['start', 'notation', 'today', 'games', 'improve', 'puzzles', 'openings', 'endgame', 'progress', 'privacy'];
 const S = { nav: null, games: [], who: '', tab: 'start', pool: null, job: null, review: null, pz: null, prDays: 14, prVs: 'previous', puzzleProg: new Map() };
 const key = (g) => g.source + ':' + g.player;
 const label = (k) => { const [s, ...n] = k.split(':'); return (s === 'lichess' ? 'Lichess' : s === 'chesscom' ? 'Chess.com' : 'PGN') + ': ' + n.join(':'); };
@@ -36,6 +37,8 @@ const ctx = {
   S, $, store, show: (t) => show(t), getPool, record, myGames, sortGames, job: {},
   openReviewById: async (id) => { show('games'); await openReview(id); },
   openLine: async (id, mode) => { show('openings'); await openLineById(ctx, id, mode); },
+  paintJob: () => paintJob(),
+  analysePgn: (raw, name) => analyseTyped(raw, name),
   openPuzzles: (code) => { S.pzTheme = code || ''; show('puzzles'); },
   openImprove: (code) => { S.imp = code || null; show('improve'); },
   openEndgameDay: async (d) => { S.egView = 'days'; show('endgame'); await openLesson(ctx, d); },
@@ -56,11 +59,12 @@ function show(t) {
   if (!TABS.includes(t)) t = 'start';
   S.tab = t; S.pzCur = null; S.nav = null;
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === t));
-  document.querySelectorAll('#nav button[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-  markNav(t);
-  document.querySelectorAll('#nav button[data-t]').forEach((b) => { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const navT = t === 'notation' ? 'start' : t;
+  document.querySelectorAll('#nav button[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === navT));
+  markNav(navT);
+  document.querySelectorAll('#nav button[data-t]').forEach((b) => { if (b.dataset.t === navT) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
-  ({ start: drawStart, today: () => drawToday(ctx), games: drawGames, improve: () => drawImprove(ctx), puzzles: loadPuzzles, openings: () => drawOpenings(ctx), endgame: () => drawEndgame(ctx), progress: drawProgress, privacy: drawPrivacy })[t]();
+  ({ start: drawStart, today: () => drawToday(ctx), games: drawGames, notation: () => drawNotation(ctx), improve: () => drawImprove(ctx), puzzles: loadPuzzles, openings: () => drawOpenings(ctx), endgame: () => drawEndgame(ctx), progress: drawProgress, privacy: drawPrivacy })[t]();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('#nav button[data-t]').forEach((b) => { b.onclick = () => show(b.dataset.t); });
@@ -106,7 +110,10 @@ function drawStart() {
       <input type="file" id="pgnF" accept=".pgn,.txt,text/plain" multiple>
       <label for="pgnN" style="display:block;margin-top:10px">Your name as written in the PGN (leave empty to detect it)</label>
       <input type="text" id="pgnN" autocomplete="off" value="${esc(st.pgnName || '')}" placeholder="e.g. Smith, John">
-      <div class="row"><button class="btn" id="goPgn">Analyse PGN files</button></div></div>
+      <div class="row"><button class="btn" id="goPgn">Analyse PGN files</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <h3 style="margin:0 0 4px">Played over the board?</h3><p class="muted" style="margin:0 0 6px">Type the moves from your scoresheet. They are checked, turned into a PGN and analysed for you.</p>
+      <button class="btn l" id="goSheet" type="button">Add a game from a scoresheet</button></div>
   </div>
   <div class="card job pad" id="jobCard" ${S.job ? '' : 'hidden'}></div>
   ${has ? `<div class="card pad"><h2>Your data</h2><p>${S.games.length} analysed game${S.games.length === 1 ? '' : 's'} saved in this browser.</p>
@@ -114,11 +121,12 @@ function drawStart() {
   document.querySelectorAll('#depthSeg button').forEach((b) => { b.onclick = () => { store.saveSettings({ depth: +b.dataset.d }); drawStart(); }; });
   $('#goNet').onclick = goNet;
   $('#goPgn').onclick = goPgn;
+  $('#goSheet').onclick = () => show('notation');
   paintJob();
 }
 const depthNow = () => store.getSettings().depth || 12;
 function paintJob() {
-  const c = $('#jobCard'); if (!c) return;
+  const c = document.querySelector('section.on #jobCard'); if (!c) return;
   const j = S.job;
   if (!j) { c.hidden = true; return; }
   c.hidden = false;
@@ -166,11 +174,16 @@ async function goPgn() {
     await analyseBatch(job, [{ source: 'pgn', player: name, raws }], false);
   } catch (e) { finishJob(job, e); }
 }
+async function analyseTyped(raw, name) {
+  if (S.job && !S.job.finished) return;
+  const job = startJob('Preparing your game...');
+  try { store.saveSettings({ pgnName: name }); await analyseBatch(job, [{ source: 'pgn', player: name, raws: [raw] }], false); } catch (e) { finishJob(job, e); }
+}
 function finishJob(job, e) {
   job.finished = true;
   if (e && e.name === 'AbortError') job.text = 'Cancelled. ' + (job.added ? `${job.added} game(s) were saved.` : '');
   else if (e) { job.error = e.message || String(e); job.text = 'Stopped.'; }
-  reload().then(() => { if (S.tab === 'start') paintJob(); });
+  reload().then(() => { if (['start', 'notation'].includes(S.tab)) paintJob(); });
 }
 async function analyseBatch(job, work, skipBullet) {
   const depth = depthNow();
@@ -209,7 +222,7 @@ async function analyseBatch(job, work, skipBullet) {
   job.finished = true;
   job.text = `Done. ${job.added} game${job.added === 1 ? '' : 's'} analysed and saved in this browser.`;
   await reload();
-  if (S.tab === 'start') { paintJob(); const sel = $('#who'); if (!S.who && sel.options.length) S.who = sel.value; }
+  if (['start', 'notation'].includes(S.tab)) { paintJob(); const sel = $('#who'); if (!S.who && sel.options.length) S.who = sel.value; }
   if (items[0]) { S.who = key(items[0]); store.saveSettings({ who: S.who }); await reload(); }
 }
 
@@ -231,7 +244,7 @@ function drawGames() {
   const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-f="${key}" data-v="${v}" class="${F[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   box.innerHTML = `<div class="card"><h2>${esc(label(S.who))} - ${all.length} games</h2>
     <div class="chips" style="margin:6px 0"><span class="chip w">${W} won</span><span class="chip l">${L} lost</span><span class="chip">${D} drawn</span><span class="chip">${(tot / all.length).toFixed(1)} mistakes per game</span>${worst ? `<span class="chip">most mistakes: ${esc(worst.date.replace(/\./g, '-'))} (${worst.mistakeCount})</span>` : ''}</div>
-    <div class="row" style="margin:10px 0">${seg('res', [['', 'All'], ['W', 'Won'], ['L', 'Lost'], ['D', 'Drawn']])}${seg('col', [['', 'Both colours'], ['White', 'White'], ['Black', 'Black']])}<input id="gfq" type="search" placeholder="Search opponent" value="${esc(F.q)}" aria-label="Search opponent" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"></div>
+    <div class="row" style="margin:10px 0"><button class="btn" id="gAdd" type="button">+ Add game from scoresheet</button>${seg('res', [['', 'All'], ['W', 'Won'], ['L', 'Lost'], ['D', 'Drawn']])}${seg('col', [['', 'Both colours'], ['White', 'White'], ['Black', 'Black']])}<input id="gfq" type="search" placeholder="Search opponent" value="${esc(F.q)}" aria-label="Search opponent" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"></div>
     <div class="muted">${tot} mistakes found (moves that lost 3+ win %). Click a game to replay it with the mistakes marked. Click a column title to sort.</div>
     <div class="scroll"><table class="gl"><tr>${th('date', 'Date')}<th>Colour</th><th>Opponent</th>${th('result', 'Result')}<th>Type</th>${th('mistakes', 'Mistakes', 'num')}${th('big', 'Biggest mistake')}<th>Opening</th></tr>
     ${gs.map((g) => { const b = big(g); return `<tr data-id="${esc(g.id)}" tabindex="0"><td>${esc(g.date.replace(/\./g, '-'))}</td><td>${esc(g.color)}</td><td>${esc(g.opponent)}${g.oppElo && g.oppElo !== '?' ? ' (' + esc(g.oppElo) + ')' : ''}</td>
@@ -239,6 +252,7 @@ function drawGames() {
   box.querySelectorAll('tr[data-id]').forEach((tr) => { tr.onclick = () => openReview(tr.dataset.id); tr.onkeydown = (e) => { if (e.key === 'Enter') openReview(tr.dataset.id); }; });
   box.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { F[b.dataset.f] = b.dataset.v; drawGames(); }; });
   box.querySelectorAll('th[data-s]').forEach((h) => { const go = () => { if (F.sort === h.dataset.s) F.dir = -F.dir; else { F.sort = h.dataset.s; F.dir = -1; } drawGames(); }; h.onclick = go; h.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
+  const ga = $('#gAdd'); if (ga) ga.onclick = () => show('notation');
   const q = $('#gfq'); if (q) q.oninput = () => { F.q = q.value; const pos = q.selectionStart; drawGames(); const n = $('#gfq'); n.focus(); n.setSelectionRange(pos, pos); };
 }
 async function openReview(id) {

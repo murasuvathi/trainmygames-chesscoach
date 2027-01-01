@@ -134,3 +134,14 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--acc)}
 .mvbox[hidden]{display:none}.mvbox input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:9.5em;font-size:15px}
 .mvbox .mvs{color:var(--mut);font-size:13px}
 .fb{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}.fb button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:13px}.fb button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+
+/* scoresheet page */
+.ntgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.ntgrid .card{margin:0}
+@media (max-width:860px){.ntgrid{grid-template-columns:1fr}}
+#ntText{width:100%;font-family:Consolas,"Cascadia Mono",monospace;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+.ntview{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px;background:var(--soft);text-align:center}
+.ntview img{max-width:100%;transform-origin:top center;transition:transform .1s}
+.ntform{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ntform label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.ntform input,.ntform select{padding:8px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+@media (max-width:520px){.ntform{grid-template-columns:1fr}}
+@media (max-width:860px){.ntgrid{grid-template-columns:minmax(0,1fr)}.ntgrid .board{--bs:min(82vw,520px)}}

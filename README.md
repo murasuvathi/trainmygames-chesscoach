@@ -49,3 +49,6 @@ Not included from the private trainer: the nightly scheduled review, PIN login a
 - Games: filters, sorting and the biggest mistake of each game. Improve: icons, examples, trend and a per-game chart.
 - Installable and works offline (`sw.js`, `manifest.webmanifest`); contrast-checked colours; reduced-motion support; skip link.
 - "Was this note useful?" answers are saved in this browser only (`cc_fb` in localStorage).
+
+## Add a game from a scoresheet
+Home → "Played over the board?" (or Games → "+ Add game from scoresheet"). Type or paste the moves in any common style (with/without move numbers, `0-0`, lowercase pieces, comments). Illegal or unclear moves are pinpointed with one-click fixes, a board preview steps through the game, and a PGN is built. "Analyse & add" sends it through the normal pipeline, so it appears in Games, Puzzles, Improve and Progress. A photo of the scoresheet can be shown beside the text as a reference (it is not read automatically or stored).
