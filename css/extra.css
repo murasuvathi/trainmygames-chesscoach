@@ -192,8 +192,8 @@ nav button{color:#d0d0d8}nav button.on{background:#5ab0ff;color:#06111f}
 .b3-board{position:relative;width:480px;height:480px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-38deg)}
 :where(.b3-board) :where(i,div,b,em,span){display:block;position:absolute;font-style:normal}
 .b3-glow{inset:-70px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,0));transform:translateZ(-24px);filter:blur(8px)}
-.b3-ly{inset:-28px;border-radius:8px;background:#3a2414}
-.b3-frame{inset:-28px;border-radius:8px;background:linear-gradient(135deg,#5a3a1f,#3a2414 55%,#2a190c);transform:translateZ(.5px);box-shadow:inset 0 0 0 2px #6b4726,0 0 0 1px #120a04}
+.b3-ly{inset:-28px;border-radius:0;background:#3a2414}
+.b3-frame{inset:-28px;border-radius:0;background:linear-gradient(135deg,#5a3a1f,#3a2414 55%,#2a190c);transform:translateZ(.5px);box-shadow:inset 0 0 0 2px #6b4726,0 0 0 1px #120a04}
 .b3-lab{inset:0;transform:translateZ(1px)}
 .b3-lab em{text-align:center;font:700 14px/1 "Segoe UI",system-ui,sans-serif;color:#d9b98a}
 .b3-well{inset:-3px;background:#120a04;transform:translateZ(.8px)}
@@ -236,13 +236,7 @@ nav button{color:#d0d0d8}nav button.on{background:#5ab0ff;color:#06111f}
 #updToast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px}
 @media (min-width:601px){#updToast{bottom:24px}}
 
-/* ---- polished wood finish for every board (puzzles, games, scoresheet) ---- */
-.board{position:relative;background:#3a2414}
-.board .sq{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,rgba(80,45,12,.10) 0 2px,transparent 2px 7px),linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,0) 55%,rgba(60,30,5,.16))}
-.board .sq.dk{background-image:repeating-linear-gradient(90deg,rgba(255,220,170,.06) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,rgba(30,12,0,.20) 0 2px,transparent 2px 6px),linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%,rgba(30,12,0,.22))}
-.board .sq:nth-child(3n){background-position:9px 0,3px 0,0 0}.board .sq:nth-child(5n){background-position:0 0,11px 0,0 0}.board .sq:nth-child(7n){background-position:4px 0,0 0,0 0}
-.board::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%,rgba(0,0,0,.10));z-index:3}
-.board .pc{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.4))}
-.board{box-shadow:0 0 0 7px #4a2f1a,0 0 0 9px #6b4726,0 0 0 10px #120a04,0 14px 30px rgba(0,0,0,.45)}
+/* ---- board frame: sharp corners, crisp layered border ---- */
+.board{border-radius:0;box-shadow:0 0 0 1px #120a04,0 0 0 7px #4a2f1a,0 0 0 8px #8a6032,0 0 0 9px #120a04,0 14px 26px rgba(0,0,0,.4)}
 .bcol{flex:none;display:flex;flex-direction:column;gap:10px;min-width:0}
 .bcol .mvbox{margin:0}
