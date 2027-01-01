@@ -41,7 +41,7 @@ const STAGES = [
   { k: 'Basics', p: 'wP', c: '#22c5d9', d: 'Checks, captures and loose pieces', codes: ['MC', 'HP', 'OM', 'OP', 'QE'] },
   { k: 'Tactics', p: 'wN', c: '#4c8dff', d: 'Forks, pins, sacrifices and mates', codes: ['FK', 'PS', 'DA', 'SC', 'MM'] },
   { k: 'Strategy', p: 'wB', c: '#8b6cf6', d: 'Trades, pawns and a good plan', codes: ['TR', 'PW', 'PL', 'IN'] },
-  { k: 'Defence', p: 'wR', c: '#f5a524', d: 'Keep the king and pieces safe', codes: ['KS', 'BR', 'AM'] },
+  { k: 'Defence', p: 'wR', c: '#f0b44c', d: 'Keep the king and pieces safe', codes: ['KS', 'BR', 'AM'] },
   { k: 'Converting', p: 'wQ', c: '#ef5d4a', d: 'Turn a won position into a win', codes: ['NC', 'XT'] },
   { k: 'Endgames', p: 'wK', c: '#a9b4c8', d: 'Technique with few pieces', codes: ['EG'] }];
 function ladderHtml(ctx, con) {
