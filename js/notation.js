@@ -2,6 +2,7 @@
 // then analyse it like any other game. A photo of the sheet can be shown beside the text as a reference.
 import { Chess } from '../vendor/chess/chess.js';
 import { Board, esc } from './board.js';
+import { SCAN_URL } from './config.js';
 
 const FIG = { '\u2658': 'N', '\u2657': 'B', '\u2656': 'R', '\u2655': 'Q', '\u2654': 'K', '\u265E': 'N', '\u265D': 'B', '\u265C': 'R', '\u265B': 'Q', '\u265A': 'K' };
 const RESULT = /^(1-0|0-1|1\/2-1\/2|\u00BD-\u00BD|1\/2|\*)$/;
@@ -73,7 +74,8 @@ function legalMatch(c, tok) {
 }
 // Turn raw OCR text into a clean move list. Every move is checked against the game so far; a word that is not legal is
 // tried with look-alike letters swapped (5 for S, 1 for l, ...). Only a single legal answer is accepted.
-export function cleanScan(raw) {
+export function cleanScan(raw0) {
+  const raw = orderByNumbers(raw0);
   const txt = raw.replace(/\[[^\]]*\]/g, ' ').replace(/[|_~`'"“”‘’«»<>{}()\\]/g, ' ').replace(/,/g, '.').replace(/[\u2013\u2014]/g, '-');
   const words = txt.split(/\s+/).map((w) => w.replace(/^[.:;*]+|[.:;]+$/g, '')).filter(Boolean);
   const c = new Chess(), out = []; let fixed = 0, result = null, failed = false;
@@ -110,6 +112,44 @@ export function readPgnText(raw) {
   const first = body.split(/\n\s*\n(?=\s*1\.)/)[0] || body;   // a file with several games: take the first
   return { headers: hd, moves: first.trim() };
 }
+
+// Scoresheets often have two or three columns of moves side by side. Read row by row, a line can hold moves 1-3 and 31-33 together.
+// Cut every line at its move numbers and put the pieces back in number order (only when the numbers look sane).
+export function orderByNumbers(raw) {
+  const segs = [];
+  for (const line of raw.split(/\n+/)) {
+    const toks = line.replace(/(^|\s)(\d{1,3})[.)]+(?=\S)/g, '$1$2 ').split(/\s+/).filter(Boolean); let cur = null;
+    for (const t of toks) { const m = /^(\d{1,3})[.)]?$/.exec(t); if (m && +m[1] <= 150 && !/^(0|00)$/.test(m[1])) { cur = { n: +m[1], toks: [] }; segs.push(cur); } else if (cur) cur.toks.push(t); }
+  }
+  if (segs.length < 3) return raw;
+  const best = new Map(); for (const g of segs) { const o = best.get(g.n); if (!o || g.toks.length > o.toks.length) best.set(g.n, g); }
+  const ns = [...best.keys()].sort((a, b) => a - b), last = ns[ns.length - 1];
+  if (ns[0] > 3 || ns.length < last * 0.6) return raw;
+  return ns.map((n) => `${n} ${best.get(n).toks.join(' ')}`).join('\n');
+}
+async function photoJpeg(file, rot) {
+  const bmp = await createImageBitmap(file), sc = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc), q = (rot / 90) % 2 === 1;
+  const cv = document.createElement('canvas'); cv.width = q ? h : w; cv.height = q ? w : h;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.translate(cv.width / 2, cv.height / 2); g.rotate(rot * Math.PI / 180); g.drawImage(bmp, -w / 2, -h / 2, w, h);
+  return cv.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+export async function scanCloud(file, rot, onStatus) {
+  onStatus('Preparing the photo...');
+  const image = await photoJpeg(file, rot || 0);
+  onStatus('Sending the photo to the Google reader...');
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 60000);
+  let r;
+  try { r = await fetch(SCAN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }), signal: ctl.signal }); }
+  catch (e) { throw new Error(e.name === 'AbortError' ? 'The reader took too long. Try again.' : 'Could not reach the reader. Check your connection.'); }
+  finally { clearTimeout(to); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `The reader answered with an error (${r.status}).`);
+  return j.text || (j.rows || []).join('\n');
+}
+export const cloudReader = !!SCAN_URL;
+
 let tessLoad = null;
 function loadTesseract() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -165,10 +205,11 @@ export function drawNotation(ctx) {
   <div class="ntgrid">
    <div class="card" id="ntSheet"><h3 style="margin:0 0 6px">1. Upload your scoresheet</h3>
      <p class="muted" style="margin:0 0 8px;font-size:14px">Choose a <b>photo</b> of the sheet, or a <b>.pgn / .txt</b> file. The moves are read into the box below for you to check.</p>
-     <div class="row"><label class="btn" for="ntImg" style="cursor:pointer">Upload photo or file</label><input type="file" id="ntImg" accept="image/*,.pgn,.txt,text/plain" aria-label="Upload a photo of your scoresheet, or a PGN or text file" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn l" id="ntScan" type="button" hidden>Read moves again</button></div>
+     <div class="row"><label class="btn" for="ntImg" style="cursor:pointer">Upload photo or file</label><input type="file" id="ntImg" accept="image/*,.pgn,.txt,text/plain" aria-label="Upload a photo of your scoresheet, or a PGN or text file" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn" id="ntScanG" type="button" hidden>Read with Google (best for handwriting)</button><button class="btn l" id="ntScan" type="button" hidden>Read on this device</button></div>
+     ${cloudReader ? '<p class="muted" style="font-size:13px;margin:4px 0">\u201cRead with Google\u201d sends this one photo to a Google Cloud reader to get the text. It is not stored. \u201cRead on this device\u201d keeps it on your device but only copes with printed or very neat writing.</p>' : ''}
      <div id="ntScanMsg" class="muted" role="status" style="margin:6px 0"></div>
      <div id="ntPic" class="ntpic" ${keep.img ? '' : 'hidden'}><div class="row" style="margin:6px 0"><label>Zoom <input type="range" id="ntZoom" min="1" max="4" step="0.1" value="${keep.zoom}"></label><button class="btn l" id="ntRot" type="button">Rotate</button></div><div class="ntview"><img id="ntImgEl" alt="Your scoresheet" ${keep.img ? `src="${keep.img}"` : ''}></div></div>
-     <p class="muted" style="font-size:13px">Works best on a clear, straight, well-lit photo of neat or printed writing. Messy handwriting is often misread, so always compare with your sheet and fix the move marked in red. The photo is read on your device and is not uploaded or saved.</p></div>
+     <p class="muted" style="font-size:13px">Works best on a clear, straight, well-lit photo of neat or printed writing. Handwriting can still be misread, so always compare with your sheet and fix the move marked in red. The photo is read on your device and is not uploaded or saved.</p></div>
    <div class="card"><h3 style="margin:0 0 6px">2. Type the moves</h3>
      <textarea id="ntText" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Moves" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...&#10;Any of these work: numbered or not, one move per line, O-O or 0-0, Nf3 or Ngf3.">${esc(keep.text)}</textarea>
      <div id="ntStatus" role="status" aria-live="polite"></div><div id="ntFix"></div></div>
@@ -229,18 +270,18 @@ export function drawNotation(ctx) {
   // photo
   const apply = () => { const im = $('#ntImgEl'); if (im) { im.style.transform = `scale(${keep.zoom}) rotate(${keep.rot}deg)`; } };
   const setText = (t) => { $('#ntText').value = t; keep.step = null; run(); };
-  const doScan = async () => {
-    const f = keep.file; if (!f) return; const msg = $('#ntScanMsg'), btn = $('#ntScan'); btn.disabled = true; msg.className = 'muted';
+  const doScan = async (cloud) => {
+    const f = keep.file; if (!f) return; const msg = $('#ntScanMsg'), btns = [$('#ntScan'), $('#ntScanG')]; btns.forEach((b) => { b.disabled = true; }); msg.className = 'muted';
     try {
-      const raw = await scanImage(f, keep.rot, (t) => { msg.textContent = t; });
+      const raw = cloud ? await scanCloud(f, keep.rot, (t) => { msg.textContent = t; }) : await scanImage(f, keep.rot, (t) => { msg.textContent = t; });
       const r = cleanScan(raw);
       if (!r.count) { msg.className = 'err'; msg.textContent = 'No moves could be read from this photo. Try a straighter, brighter photo (use Rotate if it is sideways), or type the moves below.'; return; }
       if ($('#ntText').value.trim() && !confirm('Replace the moves already in the box with the ones read from the photo?')) { msg.textContent = 'Kept your text.'; return; }
       setText(r.text); keep.scanned = true; if (r.result && !keep.resultManual) { keep.result = r.result; $('#ntRes').value = r.result; }
       msg.className = 'okmsg'; msg.textContent = `Read ${r.count} moves${r.fixed ? ` (${r.fixed} look-alike characters corrected)` : ''}${r.stoppedEarly ? '. Reading stopped at a word that is not a legal move: check the red message below' : ''}. Compare with your sheet.`;
-    } catch (e) { msg.className = 'err'; msg.textContent = 'Could not read the photo: ' + (e.message || e); } finally { btn.disabled = false; }
+    } catch (e) { msg.className = 'err'; msg.textContent = 'Could not read the photo: ' + (e.message || e); } finally { btns.forEach((b) => { b.disabled = false; }); }
   };
-  $('#ntScan').onclick = doScan;
+  $('#ntScan').onclick = () => doScan(false); $('#ntScanG').onclick = () => doScan(true);
   $('#ntImg').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return; e.target.value = '';
     if (!f.type.startsWith('image/')) {
@@ -254,11 +295,11 @@ export function drawNotation(ctx) {
       const m = $('#ntScanMsg'); m.className = 'okmsg'; m.textContent = `Loaded "${f.name}". Check the moves and the details below.`; return;
     }
     if (keep.img) URL.revokeObjectURL(keep.img); keep.file = f; keep.img = URL.createObjectURL(f); keep.zoom = 1; keep.rot = 0;
-    $('#ntImgEl').src = keep.img; $('#ntPic').hidden = false; $('#ntZoom').value = 1; $('#ntScan').hidden = false; apply(); doScan();
+    $('#ntImgEl').src = keep.img; $('#ntPic').hidden = false; $('#ntZoom').value = 1; $('#ntScan').hidden = false; $('#ntScanG').hidden = !cloudReader; apply(); if (!cloudReader) doScan(false); else $('#ntScanMsg').textContent = 'Photo added. Choose how to read it.';
   };
   $('#ntZoom').oninput = (e) => { keep.zoom = +e.target.value; apply(); };
-  $('#ntRot').onclick = () => { keep.rot = (keep.rot + 90) % 360; apply(); if (keep.file) $('#ntScanMsg').textContent = 'Rotated. Press "Read moves again".'; };
-  apply(); if (keep.file) $('#ntScan').hidden = false;
+  $('#ntRot').onclick = () => { keep.rot = (keep.rot + 90) % 360; apply(); if (keep.file) $('#ntScanMsg').textContent = 'Rotated. Press a Read button again.'; };
+  apply(); if (keep.file) { $('#ntScan').hidden = false; $('#ntScanG').hidden = !cloudReader; }
   // details -> keep
   const sync = () => { keep.name = $('#ntName').value.trim(); keep.color = $('#ntColor').value; keep.opp = $('#ntOpp').value.trim(); keep.date = $('#ntDate').value; keep.result = $('#ntRes').value; keep.tc = $('#ntTc').value; keep.wElo = $('#ntMyElo').value.trim(); keep.bElo = $('#ntOppElo').value.trim(); keep.event = $('#ntEvent').value.trim(); };
   box.querySelectorAll('.ntform input,.ntform select').forEach((e) => { e.onchange = sync; e.oninput = sync; });
