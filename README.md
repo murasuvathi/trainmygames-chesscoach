@@ -55,3 +55,6 @@ Not included from the private trainer: the nightly scheduled review, PIN login a
 Home → "Played over the board?" (or Games → "+ Add game from scoresheet"). Type or paste the moves in any common style (with/without move numbers, `0-0`, lowercase pieces, comments). Illegal or unclear moves are pinpointed with one-click fixes, a board preview steps through the game, and a PGN is built. "Analyse & add" sends it through the normal pipeline, so it appears in Games, Puzzles, Improve and Progress. A photo of the scoresheet can be shown beside the text as a reference (it is not read automatically or stored).
 
 The scoresheet page also takes an **upload**: a photo (read on-device with Tesseract OCR, then every word is checked against the rules and look-alike characters such as 5/S or 1/l are corrected when only one legal move fits) or a .pgn/.txt file (headers fill in opponent, date and result). Messy handwriting is often misread, so the result always lands in the editable box with red-marked problem moves and one-click fixes.
+
+### Entering a scoresheet without typing
+On the scoresheet page, at the last position the board accepts the next move (tap/drag). Only legal moves are possible and each is written into the move list for you; "Undo last move" removes the last move (or the one marked in red).

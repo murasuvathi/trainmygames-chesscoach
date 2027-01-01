@@ -200,7 +200,8 @@ export function drawNotation(ctx) {
      <div id="ntStatus" role="status" aria-live="polite"></div><div id="ntFix"></div></div>
   </div>
   <div class="ntgrid"><div class="card"><h3 style="margin:0 0 6px">Check the position</h3><div class="trainer"><div class="board" id="ntBoard" data-nomv="1"></div><div class="panel"><div class="msg" id="ntMsg" role="status" aria-live="polite"></div>
-      <div class="row"><button class="btn g" data-n="start" type="button" aria-label="First position">&#9198;</button><button class="btn g" data-n="-1" type="button" aria-label="Previous move">&larr;</button><button class="btn g" data-n="1" type="button" aria-label="Next move">&rarr;</button><button class="btn g" data-n="end" type="button" aria-label="Last position">&#9197;</button></div>
+      <div class="row"><button class="btn g" data-n="start" type="button" aria-label="First position">&#9198;</button><button class="btn g" data-n="-1" type="button" aria-label="Previous move">&larr;</button><button class="btn g" data-n="1" type="button" aria-label="Next move">&rarr;</button><button class="btn g" data-n="end" type="button" aria-label="Last position">&#9197;</button><button class="btn l" id="ntUndo" type="button">Undo last move</button></div>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Tip: at the last position you can simply <b>play the next move from the sheet on this board</b> (tap a piece, then its square, or drag it). It is added to the moves for you, and only legal moves are possible.</p>
       <div class="mvlist" id="ntMoves" style="margin-top:8px"></div></div></div></div>
    <div class="card"><h3 style="margin:0 0 6px">3. Game details</h3>
      <div class="ntform">
@@ -222,7 +223,14 @@ export function drawNotation(ctx) {
   const showStep = (i) => {
     if (!parsed) return; const n = parsed.moves.length; i = Math.max(0, Math.min(n, i)); keep.step = i;
     const fen = i ? parsed.moves[i - 1].fen : new Chess().fen(), last = i ? parsed.moves[i - 1].uci : null;
-    board.set(fen, keep.color === 'Black' ? 'b' : 'w', [], last, false);
+    const live = i === n && !parsed.error && !parsed.over;
+    let legal = [];
+    if (live) { const c = new Chess(fen); legal = c.moves({ verbose: true }).map((m) => ({ uci: m.from + m.to + (m.promotion || ''), san: m.san })); }
+    board.onMove = (m) => {
+      const mv = legal.find((x) => x.uci === m.uci) || legal.find((x) => x.uci === m.uci + 'q') || legal.find((x) => x.uci.slice(0, 4) === m.uci.slice(0, 4)); if (!mv) return;
+      const t = $('#ntText'), k = parsed.moves.length; t.value = t.value.replace(/\s+$/, '') + (k % 2 === 0 ? `\n${k / 2 + 1}. ` : ' ') + mv.san; keep.scanned = false; keep.step = null; run();
+    };
+    board.set(fen, keep.color === 'Black' ? 'b' : 'w', legal, last, live);
     $('#ntMsg').textContent = i ? `After move ${Math.ceil(i / 2)}${i % 2 ? '' : '...'} ${parsed.moves[i - 1].san}` : 'Start position';
     document.querySelectorAll('#ntMoves button').forEach((b) => b.classList.toggle('cur', +b.dataset.i === i));
   };
@@ -249,6 +257,11 @@ export function drawNotation(ctx) {
     const v = $('#ntText').value; let nv = v.slice(0, t.at) + rep + v.slice(t.at + t.len);
     if (keep.scanned) { const before = parsed.moves.length, r = cleanScan(nv); if (r.count > before) nv = r.text; }   // a scanned sheet: re-read the rest with the fix in place
     $('#ntText').value = nv; keep.step = null; run();
+  };
+  $('#ntUndo').onclick = () => {
+    const ps = parseNotation($('#ntText').value); if (!ps.tokens.length) return;
+    const i = ps.error ? ps.error.index : ps.tokens.length - 1, t = ps.tokens[i];   // the marked move if there is one, else the last one
+    const v = $('#ntText').value; $('#ntText').value = (v.slice(0, t.at) + v.slice(t.at + t.len)).replace(/\s+$/, '').replace(/\d+\.\s*$/, '').replace(/\s+$/, ''); keep.scanned = false; keep.step = null; run();
   };
   $('#ntText').oninput = () => { keep.scanned = false; keep.step = null; run(); };
   box.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { const v = b.dataset.n, n = parsed.moves.length, cur = keep.step == null ? n : keep.step; showStep(v === 'start' ? 0 : v === 'end' ? n : cur + +v); }; });
