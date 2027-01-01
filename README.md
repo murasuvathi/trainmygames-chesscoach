@@ -58,3 +58,6 @@ The scoresheet page also takes an **upload**: a photo (read on-device with Tesse
 
 ### Optional: Google Cloud scoresheet reader
 `server/scan-function/` is a small Cloud Function that sends a photo to Google Cloud Vision (handwriting OCR) and returns the text row by row. Deploy it with `server/scan-function/DEPLOY.md`, then put its URL in `js/config.js` (`SCAN_URL`). While `SCAN_URL` is empty the button is hidden and nothing is ever sent anywhere. The page only sends a photo when the user presses "Read with Google". Rows are re-ordered by move number, so multi-column sheets work.
+
+### Free handwriting reader (no billing, no server)
+On the scoresheet page, "Free handwriting reader (Gemini)" lets a visitor paste their **own** free key from Google AI Studio (no card needed). The key is kept in that browser only; the photo goes straight from the browser to Google's Gemini API. A move that breaks the rules gets an "Ask Gemini to look at this move" button that shows Gemini the photo plus the list of legal moves. Google's free tier may use submitted content to improve its products, which the page says. The Cloud Function in `server/scan-function/` is optional and only used if `SCAN_URL` is set.

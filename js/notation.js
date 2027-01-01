@@ -53,7 +53,7 @@ export function parseNotation(text) {
     const moveNo = Math.floor(moves.length / 2) + 1, color = moves.length % 2 ? 'Black' : 'White';
     if (amb || !hit.length) {
       let options = amb ? amb.map((m) => m.san) : legal.map((m) => ({ s: m.san, d: Math.min(lev(norm(m.san), want), lev(norm(base(m)), want)) + (m.to === want.slice(-2) ? -0.5 : 0) })).filter((o) => o.d <= 2).sort((a, b) => a.d - b.d).slice(0, 6).map((o) => o.s);
-      return { moves, error: { index: i, token: t, moveNo, color, ambiguous: !!amb, options, legalCount: legal.length }, result, tokens, fen: c.fen() };
+      return { moves, error: { index: i, token: t, moveNo, color, ambiguous: !!amb, options, legalCount: legal.length, legal: legal.map((m) => m.san) }, result, tokens, fen: c.fen() };
     }
     const mv = c.move(hit[0]);
     moves.push({ san: mv.san, uci: mv.from + mv.to + (mv.promotion || ''), fen: c.fen(), tokenIndex: i });
@@ -83,7 +83,7 @@ export function cleanScan(raw0) {
     if (RESULT.test(w)) { result = w === '1/2' ? '1/2-1/2' : w; continue; }
     w = [...w].map((ch) => FIG[ch] || ch).join('').replace(/^\d+[.)]+/, '').replace(/^\.+/, '');
     if (!w || /^\d+$/.test(w)) continue;
-    if (failed) { if (/^[a-hNBRQKO0][a-h1-8xO0=+#\-]{1,7}$/.test(w)) out.push(w); continue; }
+    if (failed) { if (/^([a-hNBRQKO0][a-h1-8xO0=+#\-]{1,7}|\?+)$/.test(w)) out.push(w); continue; }
     const tok = w.replace(/^0-0-0/i, 'O-O-O').replace(/^0-0/i, 'O-O').replace(/[!?]+$/g, '');
     let hit = legalMatch(c, tok), how = '';
     if (!hit.length) {
@@ -97,7 +97,7 @@ export function cleanScan(raw0) {
       for (const v of variants) { if (!v || v === tok) continue; const h = legalMatch(c, v); if (h.length === 1) cand.set(h[0].san, h[0]); }
       if (cand.size === 1) { hit = [...cand.values()]; how = 'fixed'; }
     }
-    if (!hit.length) { if (!out.length) continue; failed = true; if (/[a-h1-8]/.test(tok)) out.push(tok); continue; }   // junk before the first move (names, dates) is skipped
+    if (!hit.length) { if (!out.length) continue; failed = true; out.push(tok || '?'); continue; }   // junk before the first move (names, dates) is skipped
     if (hit.length > 1) { failed = true; out.push(tok); continue; }
     if (how) fixed++;
     c.move(hit[0]); out.push(hit[0].san);
@@ -149,6 +149,49 @@ export async function scanCloud(file, rot, onStatus) {
   return j.text || (j.rows || []).join('\n');
 }
 export const cloudReader = !!SCAN_URL;
+
+
+// ---- Gemini (free tier, the visitor's own key) ---------------------------------------------------------------------
+// No billing and no server: the visitor makes a free key at aistudio.google.com and pastes it here. It stays in this browser
+// and is only ever sent to Google. The photo goes straight from the browser to Google's Gemini API.
+const GKEY = 'cc_gkey', GMOD = 'cc_gmodel';
+const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) { /* storage blocked */ } };
+export const hasGemKey = () => !!lsGet(GKEY);
+async function gemini(parts) {
+  const key = lsGet(GKEY); if (!key) throw new Error('Add your free Gemini key first.');
+  const models = [...new Set([lsGet(GMOD) || 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'])];
+  let last = 'The Gemini service did not answer.';
+  for (const m of models) {
+    let r;
+    try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0 } }) }); }
+    catch (e) { throw new Error('Could not reach Gemini. Check your connection.'); }
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { const t = ((j.candidates || [])[0] || {}).content; const txt = t && (t.parts || []).map((x) => x.text || '').join(''); if (txt) return txt; last = (j.promptFeedback && j.promptFeedback.blockReason) ? 'Gemini declined to read this image.' : 'Gemini sent back no text. Try again.'; continue; }
+    const msg = (j.error && j.error.message) || '';
+    if (r.status === 429) throw new Error('The free Gemini limit was reached. Wait a minute and try again (or tomorrow if it says daily).');
+    if (r.status === 400 && /API key/i.test(msg)) throw new Error('Gemini did not accept the key. Check that you pasted it completely.');
+    if (r.status === 403 || r.status === 401) throw new Error('Gemini refused the key (' + (msg || r.status) + ').');
+    last = `Gemini error ${r.status}${msg ? ': ' + msg.slice(0, 120) : ''}`;   // 404 etc: try the next model name
+  }
+  throw new Error(last);
+}
+const SHEET_PROMPT = 'This is a photo of a handwritten chess scoresheet in standard algebraic notation (English piece letters K Q R B N, O-O for castling). Transcribe every move exactly as it is written, one line per move number, in this format: "<number> <white move> <black move>". Include every column and page, in move-number order. Write ? for a move you cannot read. Do not correct moves that look illegal, do not add moves that are not written, and add no commentary. Put one last line "RESULT: 1-0", "RESULT: 0-1", "RESULT: 1/2-1/2" or "RESULT: *" (use * when no result is written).';
+export async function scanGemini(file, rot, onStatus) {
+  onStatus('Preparing the photo...');
+  const data = await photoJpeg(file, rot || 0);
+  onStatus('Asking Gemini to read the sheet (10-30 seconds)...');
+  const t = await gemini([{ text: SHEET_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data } }]);
+  return t.replace(/```\w*/g, '');
+}
+// A move the rules do not allow: show Gemini the photo and the legal moves, and ask which one is written.
+export async function askMove(file, rot, err) {
+  const data = await photoJpeg(file, rot || 0);
+  const prompt = `This is a photo of a handwritten chess scoresheet. Look at move number ${err.moveNo}, played by ${err.color}. A program read it as "${err.token.tok}", which is not a legal move. The legal moves at that point are: ${err.legal.join(', ')}. Which of these is written on the sheet? Reply with exactly one move from the list, or UNSURE.`;
+  const t = (await gemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data } }])).trim().replace(/[`"'.\s]+$/g, '').replace(/^[`"'\s]+/g, '');
+  const hit = err.legal.find((m) => m === t) || err.legal.find((m) => m.replace(/[+#]/g, '') === t.replace(/[+#]/g, ''));
+  return hit || null;
+}
 
 let tessLoad = null;
 function loadTesseract() {
@@ -205,7 +248,8 @@ export function drawNotation(ctx) {
   <div class="ntgrid">
    <div class="card" id="ntSheet"><h3 style="margin:0 0 6px">1. Upload your scoresheet</h3>
      <p class="muted" style="margin:0 0 8px;font-size:14px">Choose a <b>photo</b> of the sheet, or a <b>.pgn / .txt</b> file. The moves are read into the box below for you to check.</p>
-     <div class="row"><label class="btn" for="ntImg" style="cursor:pointer">Upload photo or file</label><input type="file" id="ntImg" accept="image/*,.pgn,.txt,text/plain" aria-label="Upload a photo of your scoresheet, or a PGN or text file" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn" id="ntScanG" type="button" hidden>Read with Google (best for handwriting)</button><button class="btn l" id="ntScan" type="button" hidden>Read on this device</button></div>
+     <div class="row"><label class="btn" for="ntImg" style="cursor:pointer">Upload photo or file</label><input type="file" id="ntImg" accept="image/*,.pgn,.txt,text/plain" aria-label="Upload a photo of your scoresheet, or a PGN or text file" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn" id="ntScanG" type="button" hidden>Read with Google (best for handwriting)</button><button class="btn" id="ntScanM" type="button" hidden>Read with Gemini (free)</button><button class="btn l" id="ntScan" type="button" hidden>Read on this device</button></div>
+     <details id="ntGem" class="ntgem"><summary>Free handwriting reader (Gemini)</summary><div style="padding:6px 0"><ol style="margin:4px 0 8px 18px;padding:0;font-size:14px"><li>Open <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>, sign in, choose <b>Create API key</b>. No billing or card is needed.</li><li>Paste the key here and press Save.</li></ol><div class="row"><input type="password" id="ntKey" placeholder="Paste your Gemini key" autocomplete="off" aria-label="Gemini API key" style="flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"><button class="btn" id="ntKeySave" type="button">Save</button><button class="btn g" id="ntKeyDel" type="button" hidden>Remove key</button></div><p class="muted" style="font-size:13px;margin:6px 0 0">The key stays in this browser and is sent only to Google. The photo goes straight from your browser to Google. On Google\u2019s free tier, Google may use what you send to improve its products, so do not use it for anything you want kept private.</p></div></details>
      ${cloudReader ? '<p class="muted" style="font-size:13px;margin:4px 0">\u201cRead with Google\u201d sends this one photo to a Google Cloud reader to get the text. It is not stored. \u201cRead on this device\u201d keeps it on your device but only copes with printed or very neat writing.</p>' : ''}
      <div id="ntScanMsg" class="muted" role="status" style="margin:6px 0"></div>
      <div id="ntPic" class="ntpic" ${keep.img ? '' : 'hidden'}><div class="row" style="margin:6px 0"><label>Zoom <input type="range" id="ntZoom" min="1" max="4" step="0.1" value="${keep.zoom}"></label><button class="btn l" id="ntRot" type="button">Rotate</button></div><div class="ntview"><img id="ntImgEl" alt="Your scoresheet" ${keep.img ? `src="${keep.img}"` : ''}></div></div>
@@ -248,7 +292,8 @@ export function drawNotation(ctx) {
     fix.innerHTML = '';
     if (error) {
       status.innerHTML = `<div class="err"><b>Move ${error.moveNo} (${error.color}): "${esc(error.token.tok)}"</b> ${error.ambiguous ? 'could be more than one move.' : 'is not a legal move in this position.'} ${moves.length ? `The ${moves.length} moves before it are fine.` : ''} Compare the board below with your sheet: a mistake is often in an earlier move.</div>`;
-      fix.innerHTML = `<div class="muted" style="margin:6px 0 4px">${error.options.length ? 'Did you mean:' : `No close match (there are ${error.legalCount} legal moves here).`}</div><div class="row">${error.options.map((o) => `<button class="btn l" data-fx="${esc(o)}" type="button">${esc(o)}</button>`).join('')}<button class="btn g" data-del="1" type="button">Delete this move</button></div>`;
+      fix.innerHTML = `<div class="muted" style="margin:6px 0 4px">${error.options.length ? 'Did you mean:' : `No close match (there are ${error.legalCount} legal moves here).`}</div><div class="row">${error.options.map((o) => `<button class="btn l" data-fx="${esc(o)}" type="button">${esc(o)}</button>`).join('')}<button class="btn g" data-del="1" type="button">Delete this move</button>${keep.file && hasGemKey() && error.legal ? '<button class="btn" id="ntAsk" type="button">Ask Gemini to look at this move</button>' : ''}</div><div id="ntAskMsg" class="muted" role="status"></div>`;
+      const ask = fix.querySelector('#ntAsk'); if (ask) ask.onclick = async () => { const am = fix.querySelector('#ntAskMsg'); ask.disabled = true; am.textContent = 'Asking Gemini...'; try { const mv = await askMove(keep.file, keep.rot, error); if (mv) replaceToken(error.token, mv); else { am.textContent = 'Gemini could not tell which move it is. Choose it yourself from the list.'; ask.disabled = false; } } catch (e) { am.textContent = e.message || 'Gemini did not answer.'; ask.disabled = false; } };
       fix.querySelectorAll('[data-fx]').forEach((b) => { b.onclick = () => replaceToken(error.token, b.dataset.fx); });
       const d = fix.querySelector('[data-del]'); if (d) d.onclick = () => replaceToken(error.token, '');
     } else if (!moves.length) {
@@ -270,10 +315,11 @@ export function drawNotation(ctx) {
   // photo
   const apply = () => { const im = $('#ntImgEl'); if (im) { im.style.transform = `scale(${keep.zoom}) rotate(${keep.rot}deg)`; } };
   const setText = (t) => { $('#ntText').value = t; keep.step = null; run(); };
-  const doScan = async (cloud) => {
-    const f = keep.file; if (!f) return; const msg = $('#ntScanMsg'), btns = [$('#ntScan'), $('#ntScanG')]; btns.forEach((b) => { b.disabled = true; }); msg.className = 'muted';
+  const doScan = async (mode) => {
+    const cloud = mode === 'cloud', gem = mode === 'gem';
+    const f = keep.file; if (!f) return; const msg = $('#ntScanMsg'), btns = [$('#ntScan'), $('#ntScanG'), $('#ntScanM')]; btns.forEach((b) => { b.disabled = true; }); msg.className = 'muted';
     try {
-      const raw = cloud ? await scanCloud(f, keep.rot, (t) => { msg.textContent = t; }) : await scanImage(f, keep.rot, (t) => { msg.textContent = t; });
+      const on = (t) => { msg.textContent = t; }, raw = gem ? await scanGemini(f, keep.rot, on) : cloud ? await scanCloud(f, keep.rot, on) : await scanImage(f, keep.rot, on);
       const r = cleanScan(raw);
       if (!r.count) { msg.className = 'err'; msg.textContent = 'No moves could be read from this photo. Try a straighter, brighter photo (use Rotate if it is sideways), or type the moves below.'; return; }
       if ($('#ntText').value.trim() && !confirm('Replace the moves already in the box with the ones read from the photo?')) { msg.textContent = 'Kept your text.'; return; }
@@ -281,7 +327,11 @@ export function drawNotation(ctx) {
       msg.className = 'okmsg'; msg.textContent = `Read ${r.count} moves${r.fixed ? ` (${r.fixed} look-alike characters corrected)` : ''}${r.stoppedEarly ? '. Reading stopped at a word that is not a legal move: check the red message below' : ''}. Compare with your sheet.`;
     } catch (e) { msg.className = 'err'; msg.textContent = 'Could not read the photo: ' + (e.message || e); } finally { btns.forEach((b) => { b.disabled = false; }); }
   };
-  $('#ntScan').onclick = () => doScan(false); $('#ntScanG').onclick = () => doScan(true);
+  $('#ntScan').onclick = () => doScan('local'); $('#ntScanG').onclick = () => doScan('cloud'); $('#ntScanM').onclick = () => doScan('gem');
+  const keyUi = () => { const has = hasGemKey(); $('#ntKeyDel').hidden = !has; $('#ntKey').placeholder = has ? 'Key saved on this device' : 'Paste your Gemini key'; $('#ntScanM').hidden = !(has && keep.file); if (has) $('#ntGem').querySelector('summary').textContent = 'Free handwriting reader (Gemini): key saved'; };
+  $('#ntKeySave').onclick = () => { const v = $('#ntKey').value.trim(); if (!v) return; lsSet(GKEY, v); $('#ntKey').value = ''; keyUi(); $('#ntScanMsg').className = 'okmsg'; $('#ntScanMsg').textContent = keep.file ? 'Key saved. Press "Read with Gemini (free)".' : 'Key saved. Now upload a photo.'; };
+  $('#ntKeyDel').onclick = () => { lsSet(GKEY, ''); keyUi(); $('#ntScanMsg').textContent = 'Key removed from this browser.'; };
+  keyUi();
   $('#ntImg').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return; e.target.value = '';
     if (!f.type.startsWith('image/')) {
@@ -295,11 +345,11 @@ export function drawNotation(ctx) {
       const m = $('#ntScanMsg'); m.className = 'okmsg'; m.textContent = `Loaded "${f.name}". Check the moves and the details below.`; return;
     }
     if (keep.img) URL.revokeObjectURL(keep.img); keep.file = f; keep.img = URL.createObjectURL(f); keep.zoom = 1; keep.rot = 0;
-    $('#ntImgEl').src = keep.img; $('#ntPic').hidden = false; $('#ntZoom').value = 1; $('#ntScan').hidden = false; $('#ntScanG').hidden = !cloudReader; apply(); if (!cloudReader) doScan(false); else $('#ntScanMsg').textContent = 'Photo added. Choose how to read it.';
+    $('#ntImgEl').src = keep.img; $('#ntPic').hidden = false; $('#ntZoom').value = 1; $('#ntScan').hidden = false; $('#ntScanG').hidden = !cloudReader; keyUi(); apply(); if (!cloudReader && !hasGemKey()) doScan('local'); else $('#ntScanMsg').textContent = 'Photo added. Choose how to read it.';
   };
   $('#ntZoom').oninput = (e) => { keep.zoom = +e.target.value; apply(); };
   $('#ntRot').onclick = () => { keep.rot = (keep.rot + 90) % 360; apply(); if (keep.file) $('#ntScanMsg').textContent = 'Rotated. Press a Read button again.'; };
-  apply(); if (keep.file) { $('#ntScan').hidden = false; $('#ntScanG').hidden = !cloudReader; }
+  apply(); if (keep.file) { $('#ntScan').hidden = false; $('#ntScanG').hidden = !cloudReader; keyUi(); }
   // details -> keep
   const sync = () => { keep.name = $('#ntName').value.trim(); keep.color = $('#ntColor').value; keep.opp = $('#ntOpp').value.trim(); keep.date = $('#ntDate').value; keep.result = $('#ntRes').value; keep.tc = $('#ntTc').value; keep.wElo = $('#ntMyElo').value.trim(); keep.bElo = $('#ntOppElo').value.trim(); keep.event = $('#ntEvent').value.trim(); };
   box.querySelectorAll('.ntform input,.ntform select').forEach((e) => { e.onchange = sync; e.oninput = sync; });

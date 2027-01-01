@@ -468,7 +468,7 @@ function drawPrivacy() {
     <ul><li>The chess engine (Stockfish) runs <b>inside your browser</b>. Games are not uploaded for analysis.</li>
     <li>Results are saved in <b>this browser only</b> (IndexedDB). There is no account and no server database.</li>
     <li>The only network requests are to <b>lichess.org</b> or <b>api.chess.com</b>, to download public games for the username you type.</li>
-    <li>One optional exception: on the scoresheet page, <b>Read with Google</b> sends the one photo you choose to a Google Cloud text reader. It is used only to read the moves and is not stored. Nothing is sent unless you press that button.</li>
+    <li>One optional exception: on the scoresheet page, <b>Read with Google</b> sends the one photo you choose to a Google Cloud text reader. It is used only to read the moves and is not stored. Nothing is sent unless you press that button. The same page can instead use <b>Gemini with your own free key</b>: then the photo goes from your browser to Google\u2019s Gemini service, and the key stays in this browser.</li>
     <li>No cookies, no analytics, no ads.</li></ul>
     <p class="muted">Clearing your browser data, or using another device or browser, means starting again - so download a backup if you want to keep your results.</p></div>
   <div class="card"><h2>Your data</h2>
