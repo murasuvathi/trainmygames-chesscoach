@@ -146,5 +146,4 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--acc)}
 @media (max-width:520px){.ntform{grid-template-columns:1fr}}
 @media (max-width:860px){.ntgrid{grid-template-columns:minmax(0,1fr)}.ntgrid .board{--bs:min(82vw,520px)}}
 
-.ntgem{margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}.ntgem summary{cursor:pointer;font-weight:600}
 [hidden]{display:none!important}
