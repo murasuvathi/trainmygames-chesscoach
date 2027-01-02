@@ -123,6 +123,7 @@ function drawStart() {
       <div class="muted" style="margin-top:6px">Deeper is more accurate but slower. Standard takes about 20-60 seconds per game on a normal computer.</div>
       <div class="row" style="margin-top:12px"><button class="btn" id="goNet">Fetch and analyse</button></div>
       <div class="muted">Only the username you type is sent, directly to Lichess / Chess.com, to fetch your public games.</div></div>
+    <div class="card job pad" id="jobCard" ${S.job ? '' : 'hidden'}></div>
     <div class="pills"><span>Free</span><span>${cloudRequired() ? 'Google sign-in' : 'No sign-up'}</span><span>Stockfish runs in your browser</span><span>Your games stay on your device</span></div></div>
     <div class="h3-board">${board3d()}</div></div>
   ${store.persistent ? '' : '<div class="warnbox">This browser is blocking local storage (private window?). Everything works, but your results will be lost when you close the page. Use Privacy &amp; data &rarr; Download backup before leaving.</div>'}
@@ -139,7 +140,6 @@ function drawStart() {
       <h3 style="margin:0 0 4px">Played over the board?</h3><p class="muted" style="margin:0 0 6px">Type the moves from your scoresheet. They are checked, turned into a PGN and analysed for you.</p>
       <button class="btn l" id="goSheet" type="button">Add a game from a scoresheet</button></div>
   </div>
-  <div class="card job pad" id="jobCard" ${S.job ? '' : 'hidden'}></div>
   ${has ? `<div class="card pad"><h2>Your data</h2><p>${S.games.length} analysed game${S.games.length === 1 ? '' : 's'} saved in this browser.</p>
      <button class="btn l" data-hash="games">Open games</button><button class="btn l" data-hash="puzzles">Practice puzzles</button><button class="btn l" data-hash="progress">See progress</button></div>` : ''}`;
   document.querySelectorAll('#depthSeg button').forEach((b) => { b.onclick = () => { store.saveSettings({ depth: +b.dataset.d }); drawStart(); }; });
@@ -168,6 +168,7 @@ function paintJob() {
 function startJob(text) {
   S.job = { text, total: 0, done: 0, frac: 0, added: 0, notes: [], finished: false, error: '', abort: new AbortController() };
   paintJob();
+  const jc = document.querySelector('section.on #jobCard'); if (jc && jc.scrollIntoView) jc.scrollIntoView({ block: 'center', behavior: 'smooth' });
   return S.job;
 }
 const st0 = () => store.getSettings();

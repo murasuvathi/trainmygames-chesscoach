@@ -1,6 +1,6 @@
 // Offline support. Your own files are fetched fresh when online and kept for when you are offline.
 // The engine, pieces and libraries never change, so they are kept after the first visit.
-const V = 'cc-v28';
+const V = 'cc-v29';
 const SHELL = ["./", "index.html", "manifest.webmanifest", "css/app.css", "css/extra.css", "icons/icon-192.png", "icons/icon-512.png", "icons/logo.svg", "icons/favicon.svg", "js/analysis.js", "js/app.js", "js/board.js", "privacy.html", "terms.html", "js/cloud.js", "js/cloud-config.js", "js/concepts.js", "js/endgame.js", "js/engine.js", "js/home3d.js", "js/improve.js", "js/notation.js", "js/openings.js", "js/pgn.js", "js/report.js", "js/sources.js", "js/store.js", "js/themes.js", "js/today.js", "js/ui.js", "data/concept_puzzles.json", "data/concepts.json", "data/curriculum.json", "pieces/bB.svg", "pieces/bK.svg", "pieces/bN.svg", "pieces/bP.svg", "pieces/bQ.svg", "pieces/bR.svg", "pieces/wB.svg", "pieces/wK.svg", "pieces/wN.svg", "pieces/wP.svg", "pieces/wQ.svg", "pieces/wR.svg", "vendor/chess/chess.js", "vendor/stockfish/stockfish-19-lite-single.js", "vendor/stockfish/stockfish-19-lite-single.wasm"];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
