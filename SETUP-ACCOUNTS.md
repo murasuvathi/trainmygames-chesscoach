@@ -1,40 +1,45 @@
-# Turning on accounts (Supabase) - about 30 minutes
+# Turning on Google sign-in (about 20 minutes, no cost)
 
-Accounts are OFF until you finish step 6. Nothing breaks while they are off.
+Accounts are OFF until you finish step 4. The site works normally while they are off.
 
-## 1. Create the project
-1. Sign up at supabase.com and create a project (choose the region closest to your players; pick a strong database password and keep it in a password manager).
-2. Free is fine for testing. For a public launch use **Pro (about $25/month)**: free projects pause after 1 week of inactivity and have no backups.
+How it works: a player signs in with Google; the app saves a small progress file in a hidden app folder
+in THAT PLAYER'S OWN Google Drive. You run no server or database and cannot see their data.
+Games and analysis are never uploaded. Young children use a parent's Google account.
 
-## 2. Create the table and rules
-SQL Editor > New query > paste the whole of `supabase/schema.sql` > Run.
-This creates one row per user and rules so each person can only read and change their own row, plus a "delete my account" function.
+## 1. Google Cloud project
+1. Go to console.cloud.google.com and create a project (for example "Chess Coach").
+2. APIs & Services > Library > search "Google Drive API" > Enable.
 
-## 3. Web address
-Authentication > URL Configuration:
-- Site URL: `https://murasuvathi.github.io/trainmygames-chesscoach/`
-- Redirect URLs: add the same address (and `http://localhost:8803/` if you test locally).
+## 2. Consent screen (what players see)
+APIs & Services > OAuth consent screen (may be called "Google Auth Platform" > Branding / Audience / Data access):
+- User type: **External**. App name: Chess Coach. Support email: yours.
+- Authorised domain: `github.io` is shared, so add your own domain later if you get one. Add links to your privacy page
+  (`https://murasuvathi.github.io/trainmygames-chesscoach/#privacy`) and a home page.
+- Data access (scopes): add `.../auth/drive.appdata` and `.../auth/userinfo.email` (openid/email). Both are low-sensitivity scopes.
+  Do NOT add any other Drive scope.
+- Audience: while "Testing", only test users you list can sign in and their sign-in expires after 7 days.
+  When ready, click **Publish app** (In production). Google may ask for brand checks (logo, domain ownership);
+  follow what the console shows. Check Google's current rules for low-sensitivity scopes.
 
-## 4. Sign-in methods
-- **Email**: Authentication > Providers > Email. Keep "Confirm email" ON. Set the minimum password length to 8.
-- **Google**: create an OAuth client in Google Cloud Console (Credentials > OAuth client ID > Web application). Authorised redirect URI = the "Callback URL" shown on Supabase's Google provider page. Paste the client ID and secret into Supabase. While the Google consent screen is in "Testing" only test users can sign in; click "Publish app" for the public (basic profile and email scopes normally need no long review).
+## 3. Client ID
+APIs & Services > Credentials > Create credentials > OAuth client ID > **Web application**.
+- Authorised JavaScript origins: `https://murasuvathi.github.io` (and `http://localhost:8803` for local tests).
+- No redirect URI is needed. Copy the **Client ID** (ends in `.apps.googleusercontent.com`).
+  There is no secret to use. Never put a client secret in this repository.
 
-## 5. Email that works for real users (required for a public launch)
-The built-in sender allows only 2 emails an hour. Authentication > Emails > SMTP Settings: add a transactional email service (for example Resend, Brevo or Postmark; check their current free limits) and a sending domain you own.
-CAPTCHA (recommended): create a free Cloudflare Turnstile widget (dash.cloudflare.com > Turnstile, add your site address). In Supabase: Authentication > Attack Protection > enable CAPTCHA, provider Turnstile, paste the SECRET key there. Then paste the PUBLIC site key into `turnstileSiteKey` in `js/cloud-config.js`. Turn both on together: if Supabase requires CAPTCHA but the site key is empty, email sign-up is refused. Google sign-in is not affected.
+## 4. Switch it on
+Paste the Client ID into `js/cloud-config.js`:
 
-## 6. Switch it on
-Project Settings > API: copy the **Project URL** and the **anon / publishable** key into `js/cloud-config.js`:
+    export const CLOUD = { googleClientId: '1234-abcd.apps.googleusercontent.com' };
 
-    export const CLOUD = { url: 'https://xxxx.supabase.co', anonKey: 'eyJ...' };
+Commit and push (or send the ID to Claude).
 
-The anon key is meant to be public. NEVER put the `service_role` / secret key in this repository.
-
-## 7. Test before announcing
-- Create an account with email, confirm, sign in on a second browser: puzzle progress should appear there.
-- With two different accounts, check neither can see the other's data (Supabase > Table Editor shows each row's user_id).
-- Try "Delete my account": the user and the row should disappear from Authentication > Users and the table.
+## 5. Test before announcing
+- Sign in with a test Google account; solve a puzzle; sign in on a second browser: the progress should appear.
+- In the Google Account > Security > Third-party access page the app should appear, and "Delete online copy and
+  disconnect" in the app should remove the file and the access.
+- Check the behaviour when the session expires (about an hour): the account button shows an amber dot and a tap reconnects.
 
 ## Before going public
-- Write a privacy policy and terms and link them; add a contact email. Please get legal advice about children's privacy (COPPA in the US and similar rules elsewhere). This file is not legal advice.
-- Add `supabase.co` to the privacy wording you publish elsewhere (e.g. LinkedIn post, Play/App Store listings).
+- Write a privacy policy and terms and link them; add a contact email. Please get legal advice about children's privacy
+  (COPPA in the US and similar rules elsewhere). This file is not legal advice.
