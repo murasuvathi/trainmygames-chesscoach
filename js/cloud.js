@@ -5,7 +5,7 @@
 import { CLOUD } from './cloud-config.js';
 import * as store from './store.js';
 
-const KEYS = ['who', 'lichess', 'chesscom', 'n', 'skipBullet', 'depth', 'pgnName'];
+const KEYS = ['playerName', 'who', 'lichess', 'chesscom', 'n', 'skipBullet', 'depth', 'pgnName'];
 const CONSENT_V = 1;
 const FILE = 'chesscoach-progress.json';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata email';
@@ -22,6 +22,7 @@ const ss = {
 };
 
 export const cloudEnabled = () => !!(CLOUD.googleClientId || window.__ccBackend);
+export const cloudRequired = () => cloudEnabled() && CLOUD.required !== false;
 
 let backend = null, user = null, host = { reload: async () => {} };
 let status = { kind: 'idle', at: 0, msg: '' };
@@ -110,6 +111,7 @@ function googleBackend() {
     const j = await r.json(); fid = (j.files && j.files[0] && j.files[0].id) || null; return fid;
   }
   return {
+    preload() { init().catch(() => {}); },
     valid: () => !!tok && Date.now() < exp,
     async signIn(hint) {
       await init();
@@ -173,7 +175,7 @@ function schedulePush() { clearTimeout(timer); timer = setTimeout(() => syncNow(
 // ------------------------------------------------------------------ actions
 export async function signInGoogle() {
   const r = await be().signIn(user ? user.email : null);
-  user = { email: r.email }; ls.set('cc_acct', '1'); ls.set('cc_email', r.email); needAuth = false; paint();
+  user = { email: r.email }; ls.set('cc_acct', '1'); ls.set('cc_email', r.email); needAuth = false; hideGate(); paint();
   await syncNow(true);
 }
 async function reconnect() { try { await signInGoogle(); } catch (e) { status = { kind: 'err', at: status.at, msg: friendly(e) }; paint(); openAccount(); } }
@@ -181,11 +183,11 @@ function forget() { user = null; needAuth = false; ls.del('cc_acct'); ls.del('cc
 export async function signOut(clearLocal) {
   await be().signOut(false); forget();
   if (clearLocal) { await store.clearAll(); await host.reload(); }
-  paint();
+  paint(); if (cloudRequired()) showGate();
 }
 export async function deleteOnlineCopy() {
   if (!be().valid()) await be().signIn(user ? user.email : null);
-  await be().remove(); await be().signOut(true); forget(); paint();
+  await be().remove(); await be().signOut(true); forget(); paint(); if (cloudRequired()) showGate();
 }
 
 // ------------------------------------------------------------------ UI
@@ -245,6 +247,7 @@ function renderModal() {
   w.innerHTML = `<div class="wbox" role="dialog" aria-modal="true" aria-labelledby="acT">${h}<div class="row" style="margin-top:12px"><button class="btn g" id="acX" type="button">Close</button></div></div>`;
   w.classList.add('open');
   bindModal(w);
+  if (!user) { try { be().preload && be().preload(); } catch (e) { /* ignore */ } }
 }
 async function guard(btn, fn) {
   btn.disabled = true; say('');
@@ -266,6 +269,34 @@ function bindModal(w) {
 export function openAccount() { modalOpen = true; renderModal(); }
 function closeAccount() { modalOpen = false; const w = $('welcome'); if (w) { w.classList.remove('open'); w.innerHTML = ''; } }
 
+
+// ------------------------------------------------------------------ sign-in gate (required mode)
+const GATE_HIDE = ['header', 'main', 'footer', '#bnav'];
+function setInert(on) { GATE_HIDE.forEach((s) => { const el = document.querySelector(s); if (el) { if (on) { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); } else { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); } } }); }
+function showGate() {
+  if (document.getElementById('gate')) return;
+  const g = document.createElement('div'); g.id = 'gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'gT');
+  g.innerHTML = `<div class="gbox"><img src="icons/logo.svg" alt="" width="72" height="72"><h1 id="gT">Chess Coach</h1>
+    <p>Sign in with Google to use Chess Coach. Your puzzle progress and settings are saved in a hidden folder in your own Google Drive, so they follow you to any browser. Your games and analysis stay on this device.</p>
+    <label class="chk"><input type="checkbox" id="gOk"><span>I am 13 or older, or I am a parent or guardian signing in with my own Google account for a child under 13. I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</span></label>
+    <div id="gMsg" aria-live="polite"></div>
+    <button class="btn" id="gGo" type="button" disabled>Continue with Google</button>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">Young children: please use a parent's Google account.</p></div>`;
+  document.body.appendChild(g); setInert(true);
+  const ok = document.getElementById('gOk'), go = document.getElementById('gGo');
+  ok.onchange = () => { go.disabled = !ok.checked; };
+  go.onclick = async () => {
+    go.disabled = true; document.getElementById('gMsg').innerHTML = '';
+    try { ls.set('cc_consent', new Date().toISOString()); await signInGoogle(); }
+    catch (e) { document.getElementById('gMsg').innerHTML = `<div class="err">${esc(friendly(e))}</div>`; go.disabled = !ok.checked; }
+  };
+  try { be().preload && be().preload(); } catch (e) { /* ignore */ }
+  go.focus && ok.focus();
+}
+function hideGate() { const g = document.getElementById('gate'); if (g) g.remove(); setInert(false); }
+// Called at page start, before the app draws, so nothing flashes.
+export function earlyGate() { if (cloudRequired() && ls.get('cc_acct') !== '1') showGate(); }
+
 // ------------------------------------------------------------------ start
 export async function initCloud(h) {
   if (h) host = h;
@@ -277,6 +308,6 @@ export async function initCloud(h) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user && Date.now() - status.at > 120000) syncNow(true); });
   if (ls.get('cc_acct') === '1') {
     user = { email: ls.get('cc_email') || 'your Google account' };
-    paint(); await syncNow(true);
-  } else paint();
+    hideGate(); paint(); await syncNow(true);
+  } else { paint(); if (cloudRequired()) showGate(); }
 }

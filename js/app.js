@@ -13,7 +13,7 @@ import { drawNotation } from './notation.js';
 import { loadConcepts, explainMistake, conceptHtml, wireFeedback } from './concepts.js';
 import { classify } from './themes.js';
 import { board3d } from './home3d.js';
-import { cloudEnabled, accountCardHtml, bindAccountCard, initCloud } from './cloud.js';
+import { cloudEnabled, cloudRequired, earlyGate, accountCardHtml, bindAccountCard, initCloud } from './cloud.js';
 import { initInstall, showUpdate, initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -21,7 +21,11 @@ const TABS = ['start', 'notation', 'today', 'games', 'improve', 'puzzles', 'open
 const S = { nav: null, games: [], who: '', tab: 'start', pool: null, job: null, review: null, pz: null, prDays: 14, prVs: 'previous', puzzleProg: new Map() };
 const key = (g) => g.source + ':' + g.player;
 const label = (k) => { const [s, ...n] = k.split(':'); return (s === 'lichess' ? 'Lichess' : s === 'chesscom' ? 'Chess.com' : 'PGN') + ': ' + n.join(':'); };
-const myGames = () => S.games.filter((g) => key(g) === S.who);
+// One player profile: every game (Lichess, Chess.com, PGN, scoresheet) belongs to the same player.
+const PLAYER = 'me';
+const myGames = () => S.games;
+const playerName = () => store.getSettings().playerName || 'Player';
+const srcLabel = (s) => (s === 'lichess' ? 'Lichess' : s === 'chesscom' ? 'Chess.com' : 'PGN / scoresheet');
 const sortGames = (a, b) => (b.date + (b.startTime || '')).localeCompare(a.date + (a.startTime || '')) || (a.id < b.id ? -1 : 1);
 
 const getPool = () => { if (!S.pool) S.pool = new EnginePool(defaultPoolSize()); return S.pool; };
@@ -78,14 +82,26 @@ async function reload() {
   S.games = await store.allGames();
   try { S.con = await loadConcepts(); } catch (e) { S.con = S.con || {}; }
   S.puzzleProg = new Map((await store.allPuzzleProgress()).map((p) => [p.id, p]));
-  const keys = [...new Set(S.games.map(key))].sort();
-  const saved = store.getSettings().who;
-  if (!keys.includes(S.who)) S.who = keys.includes(saved) ? saved : (keys[0] || '');
-  const sel = $('#who');
-  sel.innerHTML = keys.map((k) => `<option value="${esc(k)}" ${k === S.who ? 'selected' : ''}>${esc(label(k).replace(/^(Lichess|Chess\.com|PGN): /, ''))} (${S.games.filter((g) => key(g) === k).length})</option>`).join('');
-  $('#whoWrap').hidden = keys.length < 1;
+  S.who = PLAYER;
+  await migrateProfile();
+  const nm = store.getSettings().playerName;
+  $('#whoName').textContent = nm || '';
+  $('#whoWrap').hidden = !nm && !S.games.length;
+  if (!nm && S.games.length) $('#whoName').textContent = 'Player';
 }
-$('#who').onchange = (e) => { S.who = e.target.value; store.saveSettings({ who: S.who }); S.review = null; show(S.tab); };
+// Older versions kept a separate player per username. Fold them into one profile (once).
+async function migrateProfile() {
+  const st = store.getSettings();
+  if (!st.playerName) {
+    const guess = st.lichess || st.chesscom || st.pgnName || (S.games[0] && S.games[0].player) || '';
+    if (guess) store.saveSettings({ playerName: guess });
+  }
+  if (!(await store.getMeta('rep:' + PLAYER))) {
+    const metas = (await store.allMeta()).filter((m) => m.key.startsWith('rep:') && m.key !== 'rep:' + PLAYER);
+    const old = metas.find((m) => m.key === 'rep:' + st.who) || metas[0];
+    if (old) await store.putMeta('rep:' + PLAYER, old.value);
+  }
+}
 
 // ---------------------------------------------------------------- start / import
 function drawStart() {
@@ -94,7 +110,9 @@ function drawStart() {
   $('#start').innerHTML = `
   <div class="hero3"><div class="h3-text"><h2>Learn from your own games.</h2>
     <p>Connect your Lichess or Chess.com name, or upload PGN files. Chess Coach finds the moves that cost you the most, turns them into puzzles, and tracks whether you are improving.</p>
-    <div class="card"><h2>Connect your account</h2>
+    <div class="card"><h2>Connect your accounts</h2>
+      <label for="plN">Player name</label><input type="text" id="plN" autocomplete="off" spellcheck="false" maxlength="40" value="${esc(st.playerName || '')}" placeholder="e.g. Nimalan">
+      <p class="muted" style="margin:2px 0 10px;font-size:13.5px">All games from Lichess, Chess.com and uploaded files are kept together under this one name.</p>
       <label for="liU">Lichess username</label><input type="text" id="liU" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(st.lichess || '')}" placeholder="e.g. DrNykterstein">
       <label for="ccU">Chess.com username</label><input type="text" id="ccU" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(st.chesscom || '')}" placeholder="e.g. hikaru">
       <div class="row" style="margin-bottom:8px"><label for="nG">Latest games</label>
@@ -105,7 +123,7 @@ function drawStart() {
       <div class="muted" style="margin-top:6px">Deeper is more accurate but slower. Standard takes about 20-60 seconds per game on a normal computer.</div>
       <div class="row" style="margin-top:12px"><button class="btn" id="goNet">Fetch and analyse</button></div>
       <div class="muted">Only the username you type is sent, directly to Lichess / Chess.com, to fetch your public games.</div></div>
-    <div class="pills"><span>Free</span><span>No sign-up</span><span>Stockfish runs in your browser</span><span>Your games stay on your device</span></div></div>
+    <div class="pills"><span>Free</span><span>${cloudRequired() ? 'Google sign-in' : 'No sign-up'}</span><span>Stockfish runs in your browser</span><span>Your games stay on your device</span></div></div>
     <div class="h3-board">${board3d()}</div></div>
   ${store.persistent ? '' : '<div class="warnbox">This browser is blocking local storage (private window?). Everything works, but your results will be lost when you close the page. Use Privacy &amp; data &rarr; Download backup before leaving.</div>'}
   <h2 class="how-h">How it works</h2>
@@ -152,10 +170,11 @@ function startJob(text) {
   paintJob();
   return S.job;
 }
+const st0 = () => store.getSettings();
 async function goNet() {
   if (S.job && !S.job.finished) return;
   const li = $('#liU').value.trim(), cc = $('#ccU').value.trim(), n = +$('#nG').value, skipBullet = $('#skB').checked;
-  store.saveSettings({ lichess: li, chesscom: cc, n, skipBullet });
+  store.saveSettings({ lichess: li, chesscom: cc, n, skipBullet, playerName: $('#plN').value.trim() || st0().playerName || li || cc });
   if (!li && !cc) { S.job = { text: '', total: 0, done: 0, frac: 0, added: 0, notes: [], finished: true, error: 'Type a Lichess or Chess.com username first.', abort: null }; S.job.text = 'Nothing to do.'; paintJob(); return; }
   const job = startJob('Downloading your games...');
   try {
@@ -228,8 +247,7 @@ async function analyseBatch(job, work, skipBullet) {
   job.finished = true;
   job.text = `Done. ${job.added} game${job.added === 1 ? '' : 's'} analysed and saved in this browser.`;
   await reload();
-  if (['start', 'notation'].includes(S.tab)) { paintJob(); const sel = $('#who'); if (!S.who && sel.options.length) S.who = sel.value; }
-  if (items[0]) { S.who = key(items[0]); store.saveSettings({ who: S.who }); await reload(); }
+  if (['start', 'notation'].includes(S.tab)) paintJob();
 }
 
 // ---------------------------------------------------------------- games
@@ -248,7 +266,8 @@ function drawGames() {
   const arrow = (k) => (F.sort === k ? (F.dir === 1 ? ' \u25B2' : ' \u25BC') : '');
   const th = (k, label, cls = '') => `<th class="${cls} sortable" data-s="${k}" tabindex="0" role="button" aria-label="Sort by ${label}">${label}${arrow(k)}</th>`;
   const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-f="${key}" data-v="${v}" class="${F[key] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  box.innerHTML = `<div class="card"><h2>${esc(label(S.who))} - ${all.length} games</h2>
+  box.innerHTML = `<div class="card"><h2>${esc(playerName())} - ${all.length} games</h2>
+    <div class="muted" style="margin:0 0 4px">${['lichess', 'chesscom', 'pgn'].map((s) => [s, all.filter((g) => g.source === s).length]).filter(([, c]) => c).map(([s, c]) => srcLabel(s) + ' ' + c).join(' \u00b7 ')}</div>
     <div class="chips" style="margin:6px 0"><span class="chip w">${W} won</span><span class="chip l">${L} lost</span><span class="chip">${D} drawn</span><span class="chip">${(tot / all.length).toFixed(1)} mistakes per game</span>${worst ? `<span class="chip">most mistakes: ${esc(worst.date.replace(/\./g, '-'))} (${worst.mistakeCount})</span>` : ''}</div>
     <div class="row" style="margin:10px 0"><button class="btn" id="gAdd" type="button">+ Add game from scoresheet</button>${seg('res', [['', 'All'], ['W', 'Won'], ['L', 'Lost'], ['D', 'Drawn']])}${seg('col', [['', 'Both colours'], ['White', 'White'], ['Black', 'Black']])}<input id="gfq" type="search" placeholder="Search opponent" value="${esc(F.q)}" aria-label="Search opponent" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"></div>
     <div class="muted">${tot} mistakes found (moves that lost 3+ win %). Click a game to replay it with the mistakes marked. Click a column title to sort.</div>
@@ -473,14 +492,14 @@ function drawPrivacy() {
   <div class="card"><h2>What happens to your games</h2>
     <ul><li>The chess engine (Stockfish) runs <b>inside your browser</b>. Games are not uploaded for analysis.</li>
     ${cloudEnabled() ? `<li>Games and analysis are saved in <b>this browser only</b> (IndexedDB) and never leave your device.</li>
-    <li>Signing in is optional. If you sign in with Google, your <b>puzzle results, daily activity, openings plan and settings</b> (including the Lichess / Chess.com names you typed) are also saved in a <b>hidden folder in your own Google Drive</b> that only this app can open. The site owner has no server or database and cannot see them.</li>
+    <li>${cloudRequired() ? 'Signing in with Google is required to use Chess Coach.' : 'Signing in is optional.'} When you sign in, your <b>puzzle results, daily activity, openings plan and settings</b> (including the Lichess / Chess.com names you typed) are also saved in a <b>hidden folder in your own Google Drive</b> that only this app can open. The site owner has no server or database and cannot see them.</li>
     <li>The app asks Google only for that app folder and your email address (to show who is signed in). You can remove access any time with "Delete online copy and disconnect", or in your Google Account settings.</li>
     <li>No analytics, no ads, nothing sold or shared.</li>
     <li>Network requests go to <b>lichess.org</b> or <b>api.chess.com</b> (public games for the name you type) and, if you sign in, to <b>Google</b>.</li>
     <li>Sign-in is for people aged 13 and over. A child under 13 should use a parent or guardian's own Google account, and that adult agrees on the child's behalf.</li>` : `<li>Results are saved in <b>this browser only</b> (IndexedDB). There is no account and no server database.</li>
     <li>The only network requests are to <b>lichess.org</b> or <b>api.chess.com</b>, to download public games for the username you type.</li>
     <li>No cookies, no analytics, no ads.</li>`}</ul>
-    <p class="muted">${cloudEnabled() ? 'Without an account, clearing your browser data or switching browsers means starting again, so download a backup. Deleting data below removes it from this browser only; use Manage account to delete your copy in Google Drive.' : 'Clearing your browser data, or using another device or browser, means starting again - so download a backup if you want to keep your results.'}</p></div>
+    <p class="muted">${cloudEnabled() ? 'Clearing your browser data means your games and analysis start again on this device (your synced progress stays in your Drive); download a backup if you want to keep them. Deleting data below removes it from this browser only; use Manage account to delete your copy in Google Drive.' : 'Clearing your browser data, or using another device or browser, means starting again - so download a backup if you want to keep your results.'}</p></div>
   ${accountCardHtml()}
   <div class="card"><h2>Your data</h2>
     <p>${S.games.length} game${S.games.length === 1 ? '' : 's'} saved${store.persistent ? '' : ' (temporary - this browser blocks storage)'}.</p>
@@ -491,7 +510,7 @@ function drawPrivacy() {
   <div class="card"><h2>Credits and licences</h2>
     <p><a href="https://stockfishchess.org/" target="_blank" rel="noopener">Stockfish</a> (GPL-3.0) - chess engine, compiled to WebAssembly (npm package "stockfish"); the licence text is at <a href="vendor/stockfish/COPYING-GPL-3.0.txt">vendor/stockfish/COPYING-GPL-3.0.txt</a> and the source is at <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">github.com/official-stockfish/Stockfish</a>.</p>
     <p><a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a> (BSD-2-Clause) - move rules and PGN replay.</p>
-    <p>Optional sign-in uses Google Identity Services and the Google Drive API, loaded from Google only when you sign in.</p>
+    <p>Sign-in uses Google Identity Services and the Google Drive API, loaded from Google only when you sign in.</p>
     <p>Chess pieces: "cburnett" set by Colin M.L. Burnett (as used by Lichess), available under BSD, GPLv2+ and GFDL licences.</p>
     <p class="muted">Chess Coach is an independent tool and is not affiliated with Lichess, Chess.com or Stockfish. Analysis is an engine's opinion at limited depth; use it as a guide.</p></div></div>`;
   bindAccountCard();
@@ -504,7 +523,7 @@ function drawPrivacy() {
     try { const n = await store.importAll(JSON.parse(await f.text())); await reload(); $('#dataMsg').innerHTML = `<div class="okmsg">Restored ${n} games.</div>`; }
     catch (err) { $('#dataMsg').innerHTML = `<div class="err">${esc(err.message || 'Could not read that file.')}</div>`; }
   };
-  $('#wipe').onclick = async () => { if (confirm('Delete ALL games, puzzle progress and settings saved in this browser?')) { await store.clearAll(); S.review = null; S.who = ''; await reload(); drawPrivacy(); $('#dataMsg').innerHTML = '<div class="okmsg">Everything was deleted.</div>'; } };
+  $('#wipe').onclick = async () => { if (confirm('Delete ALL games, puzzle progress and settings saved in this browser?')) { await store.clearAll(); S.review = null; await reload(); drawPrivacy(); $('#dataMsg').innerHTML = '<div class="okmsg">Everything was deleted.</div>'; } };
 }
 
 // ---------------------------------------------------------------- keyboard
@@ -530,6 +549,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-hash]'); if (b) location.hash = b.dataset.hash; });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== S.tab) show(h); });
 window.__app = { S, reload, show, store, ctx };   // handy for tests
+earlyGate();
 await reload();
 initCloud({ reload: async () => { await reload(); show(S.tab); } });
 show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.games.length ? 'today' : 'start'));
