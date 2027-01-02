@@ -13,6 +13,7 @@ import { drawNotation } from './notation.js';
 import { loadConcepts, explainMistake, conceptHtml, wireFeedback } from './concepts.js';
 import { classify } from './themes.js';
 import { board3d } from './home3d.js';
+import { cloudEnabled, accountCardHtml, bindAccountCard, initCloud } from './cloud.js';
 import { initInstall, showUpdate, initTheme, initNav, maybeWelcome, play } from './ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -471,10 +472,15 @@ function drawPrivacy() {
   $('#privacy').innerHTML = `<div class="grid">
   <div class="card"><h2>What happens to your games</h2>
     <ul><li>The chess engine (Stockfish) runs <b>inside your browser</b>. Games are not uploaded for analysis.</li>
-    <li>Results are saved in <b>this browser only</b> (IndexedDB). There is no account and no server database.</li>
+    ${cloudEnabled() ? `<li>Games and analysis are saved in <b>this browser only</b> (IndexedDB) and never leave your device.</li>
+    <li>An account is optional. If you sign in, your <b>puzzle results, daily activity, openings plan and settings</b> (including the Lichess / Chess.com names you typed) are also saved to your account, so they follow you to other browsers. They are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase</a> and only your account can read them.</li>
+    <li>Your sign-in keeps a small session token in this browser. No analytics, no ads, and nothing is sold or shared.</li>
+    <li>Network requests go to <b>lichess.org</b> or <b>api.chess.com</b> (public games for the name you type) and, if you sign in, to the sign-in service.</li>
+    <li>Accounts are for people aged 13 and over. Children under 13 should use one set up by a parent or guardian, who can delete it at any time.</li>` : `<li>Results are saved in <b>this browser only</b> (IndexedDB). There is no account and no server database.</li>
     <li>The only network requests are to <b>lichess.org</b> or <b>api.chess.com</b>, to download public games for the username you type.</li>
-    <li>No cookies, no analytics, no ads.</li></ul>
-    <p class="muted">Clearing your browser data, or using another device or browser, means starting again - so download a backup if you want to keep your results.</p></div>
+    <li>No cookies, no analytics, no ads.</li>`}</ul>
+    <p class="muted">${cloudEnabled() ? 'Without an account, clearing your browser data or switching browsers means starting again, so download a backup. Deleting data below removes it from this browser only; use Manage account to delete your online copy.' : 'Clearing your browser data, or using another device or browser, means starting again - so download a backup if you want to keep your results.'}</p></div>
+  ${accountCardHtml()}
   <div class="card"><h2>Your data</h2>
     <p>${S.games.length} game${S.games.length === 1 ? '' : 's'} saved${store.persistent ? '' : ' (temporary - this browser blocks storage)'}.</p>
     <div class="row"><button class="btn" id="dlBackup">Download backup</button><label class="btn l" style="cursor:pointer">Restore backup<input type="file" id="upBackup" accept="application/json,.json" hidden></label></div>
@@ -484,8 +490,10 @@ function drawPrivacy() {
   <div class="card"><h2>Credits and licences</h2>
     <p><a href="https://stockfishchess.org/" target="_blank" rel="noopener">Stockfish</a> (GPL-3.0) - chess engine, compiled to WebAssembly (npm package "stockfish"); the licence text is at <a href="vendor/stockfish/COPYING-GPL-3.0.txt">vendor/stockfish/COPYING-GPL-3.0.txt</a> and the source is at <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">github.com/official-stockfish/Stockfish</a>.</p>
     <p><a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a> (BSD-2-Clause) - move rules and PGN replay.</p>
+    <p><a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener">supabase-js</a> (MIT) - optional sign-in, loaded only when accounts are switched on; licence at <a href="vendor/supabase/LICENSE-MIT.txt">vendor/supabase/LICENSE-MIT.txt</a>.</p>
     <p>Chess pieces: "cburnett" set by Colin M.L. Burnett (as used by Lichess), available under BSD, GPLv2+ and GFDL licences.</p>
     <p class="muted">Chess Coach is an independent tool and is not affiliated with Lichess, Chess.com or Stockfish. Analysis is an engine's opinion at limited depth; use it as a guide.</p></div></div>`;
+  bindAccountCard();
   $('#dlBackup').onclick = async () => {
     const blob = new Blob([JSON.stringify(await store.exportAll())], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'chess-coach-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -521,6 +529,7 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== S.tab) show(h); });
 window.__app = { S, reload, show, store, ctx };   // handy for tests
 await reload();
+initCloud({ reload: async () => { await reload(); show(S.tab); } });
 show(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.games.length ? 'today' : 'start'));
 maybeWelcome({ hasGames: S.games.length > 0, onStart: () => { show('start'); const i = document.querySelector('#start input'); if (i) i.focus(); } });
 

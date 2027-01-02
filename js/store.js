@@ -4,6 +4,9 @@ const DB_NAME = 'chesscoach', VERSION = 2;
 let dbPromise = null;
 const mem = { games: new Map(), puzzles: new Map(), activity: [], meta: new Map() };
 export let persistent = true;
+const listeners = new Set();
+export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+const notify = () => { for (const f of listeners) { try { f(); } catch (e) { /* ignore */ } } };
 
 function open() {
   if (!dbPromise) {
@@ -41,13 +44,13 @@ export async function putGame(g) { mem.games.set(g.id, g); await run('games', 'r
 export async function getGame(id) { const r = await run('games', 'readonly', (s) => s.get(id)); return r ?? mem.games.get(id) ?? null; }
 export async function deleteGame(id) { mem.games.delete(id); await run('games', 'readwrite', (s) => s.delete(id)); }
 export async function allPuzzleProgress() { const r = await run('puzzles', 'readonly', (s) => s.getAll()); return r ?? [...mem.puzzles.values()]; }
-export async function putPuzzleProgress(p) { mem.puzzles.set(p.id, p); await run('puzzles', 'readwrite', (s) => s.put(p)); }
+export async function putPuzzleProgress(p) { mem.puzzles.set(p.id, p); await run('puzzles', 'readwrite', (s) => s.put(p)); notify(); }
 export async function allActivity() { const r = await run('activity', 'readonly', (s) => s.getAll()); return r ?? mem.activity; }
-export async function addActivity(a) { mem.activity.push(a); await run('activity', 'readwrite', (s) => s.add(a)); }
+export async function addActivity(a) { mem.activity.push(a); await run('activity', 'readwrite', (s) => s.add(a)); notify(); }
 
 export async function allMeta() { const r = await run('meta', 'readonly', (s) => s.getAll()); return r ?? [...mem.meta.values()]; }
 export async function getMeta(key) { const r = await run('meta', 'readonly', (s) => s.get(key)); return (r ?? mem.meta.get(key) ?? {}).value ?? null; }
-export async function putMeta(key, value) { mem.meta.set(key, { key, value }); await run('meta', 'readwrite', (s) => s.put({ key, value })); }
+export async function putMeta(key, value) { mem.meta.set(key, { key, value }); await run('meta', 'readwrite', (s) => s.put({ key, value })); notify(); }
 
 export async function clearAll() {
   mem.games.clear(); mem.puzzles.clear(); mem.activity.length = 0; mem.meta.clear();
@@ -68,4 +71,4 @@ export async function importAll(obj) {
 
 // small settings (usernames, depth) in localStorage
 export function getSettings() { try { return JSON.parse(localStorage.getItem('cc_settings') || '{}'); } catch (e) { return {}; } }
-export function saveSettings(patch) { try { localStorage.setItem('cc_settings', JSON.stringify({ ...getSettings(), ...patch })); } catch (e) { /* ignore */ } }
+export function saveSettings(patch) { try { localStorage.setItem('cc_settings', JSON.stringify({ ...getSettings(), ...patch })); } catch (e) { /* ignore */ } notify(); }

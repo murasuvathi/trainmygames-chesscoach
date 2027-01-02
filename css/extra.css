@@ -244,3 +244,11 @@ nav button{color:#d0d0d8}nav button.on{background:#5ab0ff;color:#06111f}
 /* v5 logo image */
 img.logo{width:36px;height:36px;border-radius:9px;background:none;padding:0;display:block;object-fit:contain}
 img.wlogo{width:56px;height:56px;border-radius:14px;background:none;display:block}
+
+/* v6 accounts */
+#btnAcct{position:relative;display:flex;align-items:center;justify-content:center}#btnAcct[hidden]{display:none}
+.adot{position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--hdr1,#080e19)}.adot.bad{background:var(--bad)}
+.wbox label{display:block;font-size:13.5px;font-weight:600;margin:8px 0 2px}.wbox label.chk{display:flex;gap:9px;align-items:flex-start;font-weight:400;color:var(--mut);margin:8px 0 12px;line-height:1.4}.wbox label.chk input{margin-top:3px;flex:none}
+.wbox input[type=text],.wbox input[type=password]{width:100%;padding:10px;font-size:15px;border:1px solid var(--line);border-radius:8px;margin:4px 0 6px;background:var(--bg);color:var(--ink)}
+.wbox .row{display:flex;flex-wrap:wrap;gap:8px}.wbox .btn:disabled{opacity:.45;cursor:not-allowed}.err-t{color:var(--bad)}
+#welcome.open .wbox{max-height:92vh;overflow:auto}
