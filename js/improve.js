@@ -69,7 +69,7 @@ export async function drawImprove(ctx) {
   let con;
   try { con = await loadConcepts(); } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const all = ctx.myGames().sort(ctx.sortGames);
-  if (!all.length) { box.innerHTML = '<div class="card"><h2>Areas to improve</h2><p class="muted">After you analyse some games, your mistakes are grouped here by type, with the idea behind each one and puzzles to practise.</p><button class="btn" onclick="location.hash=\'start\'">Go to Home</button></div>'; return; }
+  if (!all.length) { box.innerHTML = '<div class="card"><h2>Areas to improve</h2><p class="muted">After you analyse some games, your mistakes are grouped here by type, with the idea behind each one and puzzles to practise.</p><button class="btn" data-hash="start">Go to Home</button></div>'; return; }
   const games = S.impWin === 'recent' ? all.slice(0, 20) : all;
   const areas = areasOf(games, con);
   if (S.imp && !con[S.imp]) S.imp = null;

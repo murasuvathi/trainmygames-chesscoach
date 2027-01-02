@@ -118,16 +118,39 @@ export async function syncNow(force) {
 }
 function schedulePush() { clearTimeout(timer); timer = setTimeout(() => syncNow(true), 4000); }
 
+// ------------------------------------------------------------------ captcha (Cloudflare Turnstile, optional)
+let capToken = '', capId = null;
+const capOn = () => !!CLOUD.turnstileSiteKey;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = res; s.onerror = () => rej(new Error('Could not load the security check.')); document.head.appendChild(s); });
+}
+async function mountCaptcha() {
+  capToken = ''; capId = null;
+  const box = document.getElementById('acCap'); if (!box || !capOn()) return;
+  try {
+    await loadTurnstile();
+    capId = window.turnstile.render(box, { sitekey: CLOUD.turnstileSiteKey, callback: (t) => { capToken = t; }, 'expired-callback': () => { capToken = ''; }, 'error-callback': () => { capToken = ''; }, theme: 'auto' });
+  } catch (e) { say(friendly(e)); }
+}
+function takeCaptcha() {
+  if (!capOn()) return undefined;
+  if (!capToken) throw new Error('Please complete the security check first.');
+  const t = capToken; capToken = '';
+  setTimeout(() => { try { window.turnstile.reset(capId); } catch (e) { /* ignore */ } }, 0);
+  return t;
+}
+
 // ------------------------------------------------------------------ actions
 const back = () => location.origin + location.pathname;
 export async function signInGoogle() { const c = await client(); ls.set('cc_acct', '1'); const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back() } }); if (error) throw error; }
 export async function signUp(email, pw) {
   const c = await client(); const at = new Date().toISOString(); ls.set('cc_consent', at);
-  const { data, error } = await c.auth.signUp({ email, password: pw, options: { emailRedirectTo: back(), data: { consent_version: CONSENT_V, consent_at: at } } });
+  const { data, error } = await c.auth.signUp({ email, password: pw, options: { emailRedirectTo: back(), captchaToken: takeCaptcha(), data: { consent_version: CONSENT_V, consent_at: at } } });
   if (error) throw error; return { needsEmail: !data.session };
 }
-export async function signIn(email, pw) { const c = await client(); const { error } = await c.auth.signInWithPassword({ email, password: pw }); if (error) throw error; }
-export async function resetPassword(email) { const c = await client(); const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: back() }); if (error) throw error; }
+export async function signIn(email, pw) { const c = await client(); const { error } = await c.auth.signInWithPassword({ email, password: pw, options: { captchaToken: takeCaptcha() } }); if (error) throw error; }
+export async function resetPassword(email) { const c = await client(); const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: back(), captchaToken: takeCaptcha() }); if (error) throw error; }
 export async function setPassword(pw) { const c = await client(); const { error } = await c.auth.updateUser({ password: pw }); if (error) throw error; recovery = false; }
 function forget() { user = null; ls.del('cc_acct'); status = { kind: 'idle', at: 0, msg: '' }; }
 export async function signOut(clearLocal) {
@@ -193,12 +216,12 @@ function renderModal() {
       <div class="row"><button class="btn" id="acG" type="button" disabled>Continue with Google</button></div>
       <p class="muted" style="margin:12px 0 4px;text-align:center">or use email</p>
       <label>Email<input type="text" id="acEm" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
-      <label>Password (8+ characters)<input type="password" id="acPw" autocomplete="current-password"></label>${MSG}
+      <label>Password (8+ characters)<input type="password" id="acPw" autocomplete="current-password"></label><div id="acCap" style="margin:6px 0"></div>${MSG}
       <div class="row"><button class="btn" id="acIn" type="button">Sign in</button><button class="btn g" id="acUp" type="button" disabled>Create account</button><button class="btn g" id="acFg" type="button">Forgot password</button></div>`;
   }
   w.innerHTML = `<div class="wbox" role="dialog" aria-modal="true" aria-labelledby="acT">${h}<div class="row" style="margin-top:12px"><button class="btn g" id="acX" type="button">Close</button></div></div>`;
   w.classList.add('open');
-  bindModal(w);
+  bindModal(w); if (!user && !recovery) mountCaptcha();
 }
 const $ = (id) => document.getElementById(id);
 const say = (t, ok) => { const m = $('acMsg'); if (m) m.innerHTML = t ? `<div class="${ok ? 'okmsg' : 'err'}">${esc(t)}</div>` : ''; };

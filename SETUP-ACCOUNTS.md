@@ -21,7 +21,7 @@ Authentication > URL Configuration:
 
 ## 5. Email that works for real users (required for a public launch)
 The built-in sender allows only 2 emails an hour. Authentication > Emails > SMTP Settings: add a transactional email service (for example Resend, Brevo or Postmark; check their current free limits) and a sending domain you own.
-Also turn on CAPTCHA: Authentication > Attack Protection > Cloudflare Turnstile (free). NOTE: the site does not yet show a CAPTCHA widget, so leave CAPTCHA off until that is added, and rely on the per-IP limits for now.
+CAPTCHA (recommended): create a free Cloudflare Turnstile widget (dash.cloudflare.com > Turnstile, add your site address). In Supabase: Authentication > Attack Protection > enable CAPTCHA, provider Turnstile, paste the SECRET key there. Then paste the PUBLIC site key into `turnstileSiteKey` in `js/cloud-config.js`. Turn both on together: if Supabase requires CAPTCHA but the site key is empty, email sign-up is refused. Google sign-in is not affected.
 
 ## 6. Switch it on
 Project Settings > API: copy the **Project URL** and the **anon / publishable** key into `js/cloud-config.js`:

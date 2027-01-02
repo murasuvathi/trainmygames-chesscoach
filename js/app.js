@@ -123,7 +123,7 @@ function drawStart() {
   </div>
   <div class="card job pad" id="jobCard" ${S.job ? '' : 'hidden'}></div>
   ${has ? `<div class="card pad"><h2>Your data</h2><p>${S.games.length} analysed game${S.games.length === 1 ? '' : 's'} saved in this browser.</p>
-     <button class="btn l" onclick="location.hash='games';">Open games</button><button class="btn l" onclick="location.hash='puzzles';">Practice puzzles</button><button class="btn l" onclick="location.hash='progress';">See progress</button></div>` : ''}`;
+     <button class="btn l" data-hash="games">Open games</button><button class="btn l" data-hash="puzzles">Practice puzzles</button><button class="btn l" data-hash="progress">See progress</button></div>` : ''}`;
   document.querySelectorAll('#depthSeg button').forEach((b) => { b.onclick = () => { store.saveSettings({ depth: +b.dataset.d }); drawStart(); }; });
   $('#goNet').onclick = goNet;
   $('#goPgn').onclick = goPgn;
@@ -237,7 +237,7 @@ function drawGames() {
   const box = $('#games');
   if (S.review) { drawReview(); return; }
   const all = myGames().sort(sortGames);
-  if (!all.length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Go to <b>Home</b> to connect an account or upload a PGN.</p><button class="btn" onclick="location.hash=\'start\'">Go to Home</button></div>'; return; }
+  if (!all.length) { box.innerHTML = '<div class="card"><h2>No games yet</h2><p class="muted">Go to <b>Home</b> to connect an account or upload a PGN.</p><button class="btn" data-hash="start">Go to Home</button></div>'; return; }
   const F = S.gf || (S.gf = { res: '', col: '', q: '', sort: 'date', dir: -1 });
   let gs = all.filter((g) => (!F.res || g.result === F.res) && (!F.col || g.color === F.col) && (!F.q || (g.opponent || '').toLowerCase().includes(F.q.toLowerCase())));
   const big = (g) => (g.mistakes || []).reduce((a, m) => (!a || m.loss > a.loss ? m : a), null);
@@ -526,6 +526,7 @@ document.addEventListener('keydown', (e) => {
     else if (k === 'End') { e.preventDefault(); rvGo(99999); }
   }
 });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-hash]'); if (b) location.hash = b.dataset.hash; });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== S.tab) show(h); });
 window.__app = { S, reload, show, store, ctx };   // handy for tests
 await reload();

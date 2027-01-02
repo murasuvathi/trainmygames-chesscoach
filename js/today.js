@@ -12,7 +12,7 @@ export async function drawToday(ctx) {
   const box = $('#today');
   const games = ctx.myGames().sort(ctx.sortGames);
   if (!games.length) {
-    box.innerHTML = '<div class="card"><h2>Today</h2><p class="muted">Your daily plan appears here once you have analysed some games.</p><button class="btn" onclick="location.hash=\'start\'">Go to Home</button></div>';
+    box.innerHTML = '<div class="card"><h2>Today</h2><p class="muted">Your daily plan appears here once you have analysed some games.</p><button class="btn" data-hash="start">Go to Home</button></div>';
     return;
   }
   const [activity, rep] = await Promise.all([store.allActivity(), store.getMeta('rep:' + S.who)]);
