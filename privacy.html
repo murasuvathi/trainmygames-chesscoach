@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy - Chess Coach</title><link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#121a2b;--mut:#4a566b;--line:#d9e0ec;--acc:#1d6fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--ink:#e8eefb;--mut:#9fb2cc;--line:#26374f;--acc:#5ab0ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}a{color:var(--acc)}
+h1{font-size:28px;margin:10px 0 2px}h2{font-size:19px;margin:30px 0 6px;padding-top:6px;border-top:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px}.top img{width:40px;height:40px;border-radius:10px}.top a{font-weight:700;text-decoration:none;color:var(--ink)}
+.muted{color:var(--mut)}li{margin:4px 0}
+</style></head><body><main>
+<div class="top"><img src="icons/logo.svg" alt="" width="40" height="40"><a href="./">Chess Coach</a></div>
+<h1>Privacy policy</h1><p class="muted">Chess Coach &middot; last updated January 1, 2027</p>
+<p>Chess Coach is a free chess training website. It runs in your web browser. The people who run it have <b>no server and no database</b> that holds your information. This page explains what is saved, where, and how to remove it.</p>
+
+<h2>What stays on your device</h2>
+<ul><li>Your games, the engine analysis of them, your puzzle results, daily activity, openings plan and settings are saved <b>in your own browser</b> (IndexedDB and local storage). They are not sent to us.</li>
+<li>The chess engine (Stockfish) runs inside your browser. Your moves are not sent to an engine server.</li>
+<li>We use no advertising, no analytics and no tracking cookies.</li></ul>
+
+<h2>Other websites the app talks to</h2>
+<ul><li><b>Lichess and Chess.com:</b> if you type a username and ask for games, your browser asks lichess.org or api.chess.com for that player's <i>public</i> games. Only the username you typed is sent.</li>
+<li><b>Google:</b> only if you choose to sign in (see below).</li></ul>
+
+<h2>Optional sign-in with Google</h2>
+<p>Signing in is optional. It lets your progress follow you to other browsers and devices.</p>
+<ul><li>The app asks Google for two permissions: (1) access to a <b>hidden app folder in your own Google Drive</b> that only Chess Coach can open (it cannot see your other Drive files), and (2) your <b>email address</b>, which is shown inside the app so you can see which account is signed in.</li>
+<li>The app saves one small file in that folder with your <b>puzzle results, daily activity, openings plan and settings</b> (including any Lichess or Chess.com usernames you typed). It does <b>not</b> save your games or analysis.</li>
+<li>That file is stored by Google in your Google account. The people who run Chess Coach do not receive it, cannot read it and do not receive your email address. Your browser talks to Google directly.</li>
+<li>Your browser keeps a short-lived Google access token in its session storage while you are signed in.</li></ul>
+<p>Chess Coach's use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. The data is used only to provide the progress-sync feature you asked for. It is never sold, used for advertising, or shared with anyone.</p>
+
+<h2>Children</h2>
+<p>Chess Coach is not directed at children under 13, and we do not knowingly collect personal information from them. A child under 13 should only sign in using a <b>parent or guardian's own Google account</b>, and that adult agrees to this policy on the child's behalf. Because we hold no data ourselves, a parent can manage everything from their own device and Google account.</p>
+
+<h2>Deleting your data</h2>
+<ul><li><b>Online copy:</b> open the account button in the app and choose <i>Delete online copy and disconnect</i>. This deletes the file from your Google Drive and removes the app's access. You can also remove access any time at myaccount.google.com/permissions.</li>
+<li><b>On this device:</b> use <i>Delete data</i> on the app's Privacy &amp; data page, or clear your browser's site data.</li></ul>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, the date above will change. Questions or requests: please open an issue at <a href="https://github.com/murasuvathi/trainmygames-chesscoach/issues/new">github.com/murasuvathi/trainmygames-chesscoach/issues</a>.</p><p class="muted" style="margin-top:34px"><a href="./">Back to Chess Coach</a> &middot; <a href="privacy.html">Privacy policy</a> &middot; <a href="terms.html">Terms of service</a></p>
+</main></body></html>
